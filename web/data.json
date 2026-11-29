@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-11-28T20:46:44.778567+00:00",
+  "generated_at": "2026-11-29T01:53:55.621168+00:00",
   "stats": {
-    "total_issues": 1513,
-    "active_issues": 1496,
+    "total_issues": 1521,
+    "active_issues": 1504,
     "closed_issues": 17,
-    "fast_merge_count": 793,
-    "total_repos": 310,
-    "last_crawl": "2026-11-28T20:46:44.761329Z",
+    "fast_merge_count": 801,
+    "total_repos": 311,
+    "last_crawl": "2026-11-29T01:53:55.606843Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -905,6 +905,29 @@
       "agent_score": 85,
       "has_code_block": 1,
       "crawled_at": "2026-10-31T18:05:46.365888Z",
+      "status": "new"
+    },
+    {
+      "id": 6655054044,
+      "repo_name": "ColinGPT9/clips-studio",
+      "repo_stars": 753,
+      "repo_url": "https://github.com/ColinGPT9/clips-studio",
+      "issue_number": 321,
+      "title": "Dashboard cards overlap and duplicate scrollbars appear when viewport size or browser zoom changes",
+      "body": "### The video you were processing\n\nNot applicable. This is a Dashboard UI/layout issue and does not involve video processing.\n\n### What were you trying to do?\n\n1. Launch Clips Kitty.\n2. Open the Dashboard.\n3. Increase browser zoom or reduce the available viewport size.\n4. Observe the promotional cards below the Processed videos and Activity sections.\n5. Check the right edge of the application for duplicate vertical scrollbars.\n\n### What happened?\n\nThe promotional cards overlap the Processed videos and Activity sections above them.\nI also noticed that two vertical scrollbars appear side by side on the right edge of the application instead of just one.\nThe Dashboard layout doesn't adjust properly when the available viewport becomes smaller.\n\n### What did you expect to happen?\n\nThe Dashboard should adjust properly to different viewport sizes and browser zoom levels.\n\nAll cards should maintain proper spacing without overlapping other sections, and only one vertical scrollbar should appear.\n\n### Can you make it happen again?\n\nAlways\n\n### How serious is it?\n\nMedium\n\n### Diagnostics\n\n```text\nClips Kitty version: 2.1.0\nWindows Version: Microsoft Windows 10.0.26200.9974\nCPU: 11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz\nGPU: Intel(R) Iris(R) Xe Graphics\nRAM: 32 GB DDR4\nVideo source: N/A - Dashboard UI bug\n```\n\n### Anything else?\n\nI have attached a screen recording showing both issues.\n\nThe issue occurs when the available viewport becomes smaller or browser zoom is increased. Both overlapping cards and duplicate vertical scrollbars are visible in the recording.\n\nhttps://github.com/user-attachments/assets/d2d050d2-35c8-4367-84c8-09415f4697a1",
+      "html_url": "https://github.com/ColinGPT9/clips-studio/issues/321",
+      "comments_count": 0,
+      "labels": [
+        "bug"
+      ],
+      "language": "Python",
+      "created_at": "2026-11-27T21:54:29Z",
+      "updated_at": "2026-11-27T21:54:29Z",
+      "merge_velocity_hours": 0.8,
+      "merge_verdict": "🔥 CỰC DỄ (TB 0.8h là merge)",
+      "agent_score": 75,
+      "has_code_block": 1,
+      "crawled_at": "2026-11-29T01:53:55.558699Z",
       "status": "new"
     },
     {
@@ -6996,29 +7019,6 @@
       "agent_score": 65,
       "has_code_block": 0,
       "crawled_at": "2026-11-19T23:25:53.318045Z",
-      "status": "new"
-    },
-    {
-      "id": 6341721898,
-      "repo_name": "Alban1911/Rose",
-      "repo_stars": 850,
-      "repo_url": "https://github.com/Alban1911/Rose",
-      "issue_number": 550,
-      "title": "[BUG] skin doesn't apply after the first game",
-      "body": "### Rose version\n\n1.5.6\n\n### League patch\n\n26.22\n\n### League client\n\nRiot client\n\n### Region\n\nNA\n\n### Game mode\n\nOther\n\n### Skin or mod type\n\nOfficial skin or chroma\n\n### Party Mode\n\nEnabled\n\n### Steps to reproduce\n\n1. start rose\n2. play an intermediate coop league game with official riot skin\n3. play a second intermediate coop league game with official riot skin\n\n### Expected behavior\n\nofficial riot skin applies every game\n\n### Actual behavior\n\nskin does not apply after the first game\n\n### Troubleshooting details and logs\n\n[rose_11-11-2026_18-22-40.log](https://github.com/user-attachments/files/34724302/rose_11-11-2026_18-22-40.log)\n\n### Additional context\n\nOfficial Riot skins applying with Rose works randomly. In some games, it works; in others, it leaves the skin at the default. I found that restarting Rose and the League Client after every game makes the skins apply as intended only for the first game. If I do not restart, the second game I play will not apply the skin, and every subsequent game is random. This does not seem to be an issue in the practice tool.\n\nThe attached logs should show that in the first game as Yone applied the T1 Yone skin, but in the second game as Draven failed to apply the Gladiator Draven skin.\n\n<img width=\"813\" height=\"198\" alt=\"Screenshot_3\" src=\"https://github.com/user-attachments/assets/1ede0ebd-ab78-4013-a00c-b0a1c642ed52\" />\n\nThe troubleshooter shows no errors.\n\nNo custom mods are installed; only using official Riot skins.\nLTK Manager is installed and updated to the latest version and is not running in the background.\n\n### Before submitting\n\n- [x] I searched the existing issues and did not find a duplicate.\n- [x] I reproduced the problem on the latest available Rose version.\n- [x] I removed party tokens, account identifiers, and other private information from logs and screenshots.",
-      "html_url": "https://github.com/Alban1911/Rose/issues/550",
-      "comments_count": 0,
-      "labels": [
-        "bug"
-      ],
-      "language": "Python",
-      "created_at": "2026-11-12T02:59:27Z",
-      "updated_at": "2026-11-12T02:59:27Z",
-      "merge_velocity_hours": 53.5,
-      "merge_verdict": "✅ DỄ (TB 2.2 ngày là merge)",
-      "agent_score": 65,
-      "has_code_block": 0,
-      "crawled_at": "2026-11-17T07:44:22.809232Z",
       "status": "new"
     }
   ],
