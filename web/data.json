@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-02T15:30:26.577725+00:00",
+  "generated_at": "2026-12-03T17:54:58.828419+00:00",
   "stats": {
-    "total_issues": 1641,
-    "active_issues": 1624,
-    "closed_issues": 17,
-    "fast_merge_count": 848,
-    "total_repos": 330,
-    "last_crawl": "2026-12-02T15:30:26.556909Z",
+    "total_issues": 1659,
+    "active_issues": 1641,
+    "closed_issues": 18,
+    "fast_merge_count": 853,
+    "total_repos": 332,
+    "last_crawl": "2026-12-03T17:54:58.808137Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -5332,27 +5332,6 @@
       "status": "new"
     },
     {
-      "id": 1580614133,
-      "repo_name": "kinnala/scikit-fem",
-      "repo_stars": 676,
-      "repo_url": "https://github.com/kinnala/scikit-fem",
-      "issue_number": 1016,
-      "title": "ElementTriN1 on different length-scales",
-      "body": "The ElementTriN1()*ElementTriP1() works fine for me as long as the lengthscale of the system is ~1, if I change it to the order of ~ 1e-6 the results become unprecise. This seems especially for solutions which have non-zero values in both subspaces.\r\nI've had a look on the assembly:\r\n\r\n```python\r\nfrom skfem import *\r\n\r\n@BilinearForm\r\ndef test_form(u_n, u_p, v_n, v_p, w):\r\n    print(u_n.max(), u_p.max())\r\n    return u_p * v_p\r\n\r\nmesh = MeshTri().refined(2)\r\nbasis = Basis(mesh, ElementTriN1()*ElementTriP1())\r\ntest_form.assemble(basis)\r\n\r\nprint('-' * 80)\r\n\r\nmesh = MeshTri().refined(2).scaled((1e-6,1e-6))\r\nbasis = Basis(mesh, ElementTriN1()*ElementTriP1())\r\ntest_form.assemble(basis)\r\n```\r\n\r\nThe first assembly has values like \r\n```\r\n0.0 0.816847572980459\r\n3.6336951459609206 0.0\r\n```\r\nwhile the second one is like\r\n```\r\n0.0 0.816847572980459\r\n3633695.1459609214 0.0\r\n```\r\n\r\nCould this be the problem, that there are orders of magnitude between the values and eigs cannot solve the system precisely?",
-      "html_url": "https://github.com/kinnala/scikit-fem/issues/1016",
-      "comments_count": 9,
-      "labels": [],
-      "language": "Python",
-      "created_at": "2023-02-11T02:56:03Z",
-      "updated_at": "2023-02-14T23:09:01Z",
-      "merge_velocity_hours": 23.5,
-      "merge_verdict": "🔥 CỰC DỄ (TB 23.5h là merge)",
-      "agent_score": 75,
-      "has_code_block": 1,
-      "crawled_at": "2026-11-09T20:28:50.600507Z",
-      "status": "new"
-    },
-    {
       "id": 3663308655,
       "repo_name": "kinnala/scikit-fem",
       "repo_stars": 676,
@@ -6995,6 +6974,27 @@
       "agent_score": 75,
       "has_code_block": 1,
       "crawled_at": "2026-10-31T17:59:46.173905Z",
+      "status": "new"
+    },
+    {
+      "id": 6137882673,
+      "repo_name": "CrossGL/crosstl",
+      "repo_stars": 1770,
+      "repo_url": "https://github.com/CrossGL/crosstl",
+      "issue_number": 3660,
+      "title": "WGSL output computes `o.m *= n` column by column, and does not compile `o.m += 1.0`, for a matrix member of a stage output struct",
+      "body": "WGSL has no matrix stage inputs or outputs, so WGSL output splits a `mat2 m @ TEXCOORD0;` member of a stage output struct into vector fields `m_0`, `m_1` and writes an assignment `o.m = v` column by column. It writes a compound assignment `o.m op= v` the same way. It copies `v` into a `mat2x2<f32>` temporary and applies `op=` to each column. That is wrong in two ways:\n\n- With a scalar `v`, the temporary is a scalar declared as a matrix, which naga rejects. This applies to `o.m += 1.0`, `o.m -= x`, `o.m *= 2.0` and `o.m /= 2.0`.\n- With a matrix `v`, `o.m *= n` is the matrix product in CrossGL and GLSL, but each column is multiplied component by component with the matching column of `n`. naga accepts this, so the shader silently computes a different matrix.\n\nReproducer, on main at 2c01bef1:\n\n```glsl\nshader P {\n    struct VSOut {\n        vec4 position @ gl_Position;\n        mat2 m @ TEXCOORD0;\n    }\n    vertex {\n        VSOut main(vec2 p @ POSITION) {\n            VSOut o;\n            o.position = vec4(p, 0.0, 1.0);\n            mat2 n = mat2(p.x, 1.0, 2.0, p.y);\n            o.m = mat2(p.x);\n            o.m *= n;\n            return o;\n        }\n    }\n}\n```\n\nWGSL output:\n\n```wgsl\nlet m_2: mat2x2<f32> = n;\no.m_0 *= m_2[0];\no.m_1 *= m_2[1];\n```\n\nWith `p.x = 3` the first column should be `mat2(3.0) * n` column 0, which is `(9, 3)`. The output computes `(3, 0) * (3, 1) = (9, 0)`. GLSL output keeps `m *= n;` on an `out mat2 m`, which is correct.\n\nWith `o.m += 1.0;` in place of `o.m *= n;` the output is `let m_2: mat2x2<f32> = 1.0; o.m_0 += m_2[0]; o.m_1 += m_2[1];`. naga 30.0.1 rejects it with ``the type of `m_2` is expected to be `mat2x2<f32>`, but got `{AbstractFloat}` ``. `o.m -= p.x` fails the same way (`but got f32`), and so does `o.m *= 2.0`.\n\nExpected:\n- For `o.m *= n` with a matrix `n`, compute the product once, for example `let t: mat2x2<f32> = mat2x2<f32>(o.m_0, o.m_1) * n; o.m_0 = t[0]; o.m_1 = t[1];`.\n- For a scalar `s` with `+=`, `-=`, `*=` or `/=`, apply it to each column (`o.m_0 += s; o.m_1 += s;`). WGSL has vector-scalar forms of all four.\n- `+=` and `-=` with a matrix can stay column by column.\n- `/=` with a matrix should be refused, as it is for other matrix targets.\n\nThe code is `generate_stage_interface_matrix_assignment_statement` in `crosstl/translator/codegen/wgsl_codegen.py`, which runs before the generic matrix-scalar lowering.\n\nFound while reviewing #3656.\n",
+      "html_url": "https://github.com/CrossGL/crosstl/issues/3660",
+      "comments_count": 0,
+      "labels": [],
+      "language": "Python",
+      "created_at": "2026-10-31T17:43:21Z",
+      "updated_at": "2026-10-31T17:43:21Z",
+      "merge_velocity_hours": 8.4,
+      "merge_verdict": "🔥 CỰC DỄ (TB 8.4h là merge)",
+      "agent_score": 75,
+      "has_code_block": 1,
+      "crawled_at": "2026-10-31T17:59:46.171506Z",
       "status": "new"
     }
   ],
