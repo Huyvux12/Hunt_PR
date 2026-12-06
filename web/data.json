@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-06T01:30:41.058888+00:00",
+  "generated_at": "2026-12-06T09:58:25.404083+00:00",
   "stats": {
-    "total_issues": 1751,
-    "active_issues": 1733,
+    "total_issues": 1768,
+    "active_issues": 1750,
     "closed_issues": 18,
-    "fast_merge_count": 914,
-    "total_repos": 344,
-    "last_crawl": "2026-12-06T01:30:41.039328Z",
+    "fast_merge_count": 917,
+    "total_repos": 347,
+    "last_crawl": "2026-12-06T09:58:25.390313Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -905,6 +905,53 @@
       "agent_score": 85,
       "has_code_block": 1,
       "crawled_at": "2026-10-31T18:05:46.365888Z",
+      "status": "new"
+    },
+    {
+      "id": 6824384045,
+      "repo_name": "unslothai/unsloth",
+      "repo_stars": 81388,
+      "repo_url": "https://github.com/unslothai/unsloth",
+      "issue_number": 21814,
+      "title": "[Bug] Model Images Refraining From Displaying",
+      "body": "## Environment\n\n**Where are you using Unsloth?**\n\n- [x] Unsloth desktop application\n- [ ] Unsloth web UI (`unsloth studio`)\n- [ ] Unsloth CLI\n- [ ] Python package or notebook\n- [ ] Colab or Kaggle\n\n**Operating system and version:**\n• Windows 11 Pro: 26H2\n**GPU model(s) and accelerator backend:**\n• Nvidia GeForce RTX 4070 12gb with CUDA 13\n \n**Versions:**\n• v0.1.929-beta\n\n## What happened?\nThe Model Images are not visible.\n**Steps to reproduce:**\n\n1. Open Model Hub and download any model not from Unsloth, as well: when scrolling through models the image is not visible.\n2. Open Model Picker\n3. It's just an initial\n\n**Expected behavior:**\n• The model image shows like it does on HuggingFace\n**Actual behavior:**\n• Does not show.\n**Model and operation involved:**\n• Any model that is not from Unsloth.\n\n## Diagnostics and logs\n\n<!--\nLogs are irrelevant.\n-->\n\n### Desktop application\n\n```text\nLogs are irrelevant.\n```\n\n## Additional context\n\n<!-- Add screenshots or anything else that may help. -->\n",
+      "html_url": "https://github.com/unslothai/unsloth/issues/21814",
+      "comments_count": 0,
+      "labels": [
+        "feature request",
+        "bug"
+      ],
+      "language": "Python",
+      "created_at": "2026-12-06T08:24:10Z",
+      "updated_at": "2026-12-06T08:34:17Z",
+      "merge_velocity_hours": 1.8,
+      "merge_verdict": "🔥 CỰC DỄ (TB 1.8h là merge)",
+      "agent_score": 75,
+      "has_code_block": 1,
+      "crawled_at": "2026-12-06T09:58:25.374510Z",
+      "status": "new"
+    },
+    {
+      "id": 6549519647,
+      "repo_name": "ThreatDefence/agentic-attack-detections",
+      "repo_stars": 1193,
+      "repo_url": "https://github.com/ThreatDefence/agentic-attack-detections",
+      "issue_number": 14,
+      "title": "Roadmap",
+      "body": "Attack frameworks change their names and strings easily. What an attacking AI agent does is harder to hide: it works at machine speed, tries many tools in minutes and leaves files behind. So more of the work here now goes into rules for that behavior, and into proving that every rule works.\n\nThere are no dates. This page is updated with each release.\n\n## Now\n\n- **Behavior rules.** Machine-speed activity in Azure, Entra and Microsoft 365. Many attack tools on one host within minutes. Agent work folders and reports left on disk.\n- **Proof.** Test events for every Sigma rule, Zeek tests in CI, and a sample log for each hunt.\n\n## Next\n\n- **More log sources.** Google Cloud, Okta, Kubernetes and build pipelines.\n- **Tripwires.** Bait that an agent takes and a person doesn't.\n- **Easier setup.** One-step deployment for Microsoft Sentinel, Splunk and Elastic content for every framework, and a MITRE ATT&CK mapping. Issues: [Sentinel](https://github.com/ThreatDefence/agentic-attack-detections/issues/23), [Splunk](https://github.com/ThreatDefence/agentic-attack-detections/issues/24), [Elastic](https://github.com/ThreatDefence/agentic-attack-detections/issues/25), [ATT&CK](https://github.com/ThreatDefence/agentic-attack-detections/issues/26).\n\n## Later\n\n- A safe kit that reproduces a framework's traces, so you can test your own pipeline.\n- Notes for each behavior on what to check when a rule fires.\n\nWant something added or moved up? Open an issue. A false positive report, a public sighting or sample events all help.\n\nThis issue mirrors [ROADMAP.md](https://github.com/ThreatDefence/agentic-attack-detections/blob/main/ROADMAP.md), which is the copy that gets updated.\n\n",
+      "html_url": "https://github.com/ThreatDefence/agentic-attack-detections/issues/14",
+      "comments_count": 0,
+      "labels": [
+        "documentation"
+      ],
+      "language": "Python",
+      "created_at": "2026-11-23T00:01:53Z",
+      "updated_at": "2026-11-23T23:32:13Z",
+      "merge_velocity_hours": 2.7,
+      "merge_verdict": "🔥 CỰC DỄ (TB 2.7h là merge)",
+      "agent_score": 75,
+      "has_code_block": 0,
+      "crawled_at": "2026-12-06T09:58:25.334724Z",
       "status": "new"
     },
     {
@@ -6960,50 +7007,6 @@
       "agent_score": 75,
       "has_code_block": 0,
       "crawled_at": "2026-11-03T00:39:28.989930Z",
-      "status": "new"
-    },
-    {
-      "id": 4063689943,
-      "repo_name": "anka-afk/astrbot_plugin_meme_manager",
-      "repo_stars": 532,
-      "repo_url": "https://github.com/anka-afk/astrbot_plugin_meme_manager",
-      "issue_number": 63,
-      "title": "[enhancement] 增加拟人感、防止刷屏的回复模式设计",
-      "body": "# 目标\n\n- 通过简单的逻辑和实现方式来配置表情的延迟和带图的回复模式，有效增加bot发送表情包时的拟人感。\n- 以及有效防止各种情境下的刷屏\n\n---\n\n是否启用延迟发表情（仅对非“回复带图”场景生效）\n\n```yaml\nenable_delayed_dispatch: true\n```\n\n## 消息分类策略\n\n可以设计一组**互斥的概率策略参数**，支持三种模式：\n\n1. **auto（默认）**\n   不设置概率\n\n   * 短消息：100% inline\n   * 长消息：100% 延迟表情\n\n2. **global_probability（统一概率）**\n   所有消息统一概率触发表情\n\n3. **separate_probability（长短消息分别概率）**\n   分别配置短消息与长消息概率\n\n下面是一份**结构清晰且兼容当前配置的示例**：\n\n```yaml\nemotion_dispatch:\n\n  # =========================\n  # 概率策略\n  # =========================\n\n  # auto | global | separate\n  # auto:\n  #   短消息 100% 带图\n  #   长消息 100% 不带图\n  #\n  # global:\n  #   所有消息统一概率\n  #\n  # separate:\n  #   分别设置短消息和长消息概率\n  probability_mode: auto\n\n\n  # =========================\n  # 统一概率模式\n  # =========================\n\n  # 仅在 probability_mode = global 时生效\n  # 表情触发概率 (0.0 - 1.0)\n  emotion_probability: 0.35\n\n\n  # =========================\n  # 分离概率模式\n  # =========================\n\n  # 仅在 probability_mode = separate 时生效\n\n  # 短消息带图概率\n  short_message_probability: 0.9\n\n  # 长消息带图概率\n  long_message_probability: 0.25\n```\n\n逻辑：\n\n```python\nif probability_mode == \"auto\":\n    if short_message:\n        send_emotion = True\n    else:\n        send_emotion = False\n\nelif probability_mode == \"global\":\n    send_emotion = random() < emotion_probability\n\nelif probability_mode == \"separate\":\n    if short_message:\n        send_emotion = random() < short_message_probability\n    else:\n        send_emotion = random() < long_message_probability\n```\n\n\n## 延迟计算参数\n```\n# 基础延迟\n\nbase_delay_ms: 900\n\n\n# 每个字符增加的延迟\n# 用于模拟用户的阅读速度，读完再发个表情\n\ndelay_per_char_ms: 10ms\n\n# 最小延迟限制/最大延迟限制\n\nmin_delay_ms: 700 / max_delay_ms: 3500\n\n\n# 随机扰动范围 最终延迟会增加 [-jitter, +jitter] 的随机值\n\ndelay_jitter_ms: 300\n```\n\n## 防刷屏控制\n\n表情发送冷却时间\n在该时间内不会再次发送表情\n可以缓解因为群聊与bot聊天消息较少、所以设置的触发概率较高、但又避免某个时间段连续发很多表情的情况。\n\n```yaml\ncooldown_seconds: 20\n```\n\n## 防抖机制\n\n如果延迟期间用户再次 @bot\n是否取消本次待发送表情\n\n```yaml\ncancel_on_user_followup: true\n```\n\n监听用户追问的时间窗口\n此项配置在群内多个人@bot时能有效防止表情包刷屏\n在此时间内Bot被其他用户@取消发送表情包，改为下一次必定触发。\n\n```yaml\ncancel_on_user_followup_delay_ms: 1000\n```\n",
-      "html_url": "https://github.com/anka-afk/astrbot_plugin_meme_manager/issues/63",
-      "comments_count": 0,
-      "labels": [
-        "计划中"
-      ],
-      "language": "Python",
-      "created_at": "2026-03-12T10:30:24Z",
-      "updated_at": "2026-05-26T06:01:51Z",
-      "merge_velocity_hours": 0.2,
-      "merge_verdict": "🔥 CỰC DỄ (TB 0.2h là merge)",
-      "agent_score": 75,
-      "has_code_block": 1,
-      "crawled_at": "2026-11-02T17:54:56.246121Z",
-      "status": "new"
-    },
-    {
-      "id": 6157860498,
-      "repo_name": "NousResearch/hermes-agent",
-      "repo_stars": 259602,
-      "repo_url": "https://github.com/NousResearch/hermes-agent",
-      "issue_number": 147868,
-      "title": "hermes gateway status falsely warns \"did not restart running gateways\" forever — served_profiles schema mismatch",
-      "body": "### Summary\nAfter a genuine, verified `hermes gateway restart` (new PID, `code_sha` matching `git rev-parse HEAD` exactly, fresh boot log showing all profiles ticking), `hermes gateway status` / `hermes update` keep printing:\n\n```\n⚠ A previous `hermes update` pulled new code but did not restart running gateways.\n  Gateways may still be serving pre-update modules (mixed sys.modules).\n```\n\nThis never clears, even after multiple full restarts.\n\n### Root cause\nThe live gateway's `identify` control-socket response (`gateway/control_socket.py::build_identify_payload`) now returns `served_profiles` as a list of **dicts**:\n```json\n\"served_profiles\": [{\"profile_id\": \"/Users/.../profiles/accountant\", \"home\": \"...\"}, ...]\n```\n\nBut `hermes_cli/update_receipt.py::_fleet_row()` validates it with:\n```python\nif isinstance(served_profiles, list) and served_profiles and all(\n    isinstance(name, str) and name for name in served_profiles\n):\n    row[\"served_profiles\"] = list(dict.fromkeys(served_profiles))\n```\nThis expects `list[str]` (the old format). Against the new `list[dict]` shape, `all(isinstance(name, str) ...)` is `False`, so the field is dropped entirely — the comment says \"corrupt status must not widen coverage\", but this isn't corrupt, it's just a newer shape the validator doesn't know about.\n\nDownstream, `hermes_cli/update_cmd_fleet.py::_fleet_covered_gateways()` then only credits `(\"gateway\", \"default\")`, so every other profile served by the same multiplexed process (confirmed live and correct via the gateway's own boot log: `Cron scheduler will tick 10 profile(s)`) is permanently treated as \"not yet restarted\" — hence the warning never clears.\n\n### Reproduction\n```python\nfrom gateway.control_socket import identify_gateway\nfrom pathlib import Path\nprint(identify_gateway(Path.home() / \".hermes\"))\n# served_profiles is list[dict], not list[str]\n\nfrom hermes_cli.update_receipt import collect_fleet_versions\nfrom hermes_cli.update_cmd_fleet import _fleet_covered_gateways\nrows = collect_fleet_versions()\nprint(_fleet_covered_gateways(rows))\n# {('gateway', 'default')} — only one profile credited out of 10\n```\n\n### Expected fix\nUpdate `_fleet_row()`'s validation to accept the current `served_profiles` shape (extract `profile_id`/`home` from each dict, or whatever the canonical identifier is) instead of requiring plain strings. Likely same fix needed anywhere else in the codebase that still assumes `served_profiles: list[str]`.\n\n### Environment\nHermes v0.22.5+3299.ga7b8d34, macOS, multiplexed default gateway serving 10 profiles, launchd-supervised.",
-      "html_url": "https://github.com/NousResearch/hermes-agent/issues/147868",
-      "comments_count": 0,
-      "labels": [],
-      "language": "Python",
-      "created_at": "2026-11-02T07:01:55Z",
-      "updated_at": "2026-11-02T07:01:55Z",
-      "merge_velocity_hours": 0.6,
-      "merge_verdict": "🔥 CỰC DỄ (TB 0.6h là merge)",
-      "agent_score": 75,
-      "has_code_block": 1,
-      "crawled_at": "2026-11-02T07:21:46.893455Z",
       "status": "new"
     }
   ],
