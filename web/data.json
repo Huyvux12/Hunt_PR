@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-08T12:53:22.463526+00:00",
+  "generated_at": "2026-12-08T23:56:23.336043+00:00",
   "stats": {
-    "total_issues": 1849,
-    "active_issues": 1830,
-    "closed_issues": 19,
-    "fast_merge_count": 965,
-    "total_repos": 355,
-    "last_crawl": "2026-12-08T12:53:22.440792Z",
+    "total_issues": 1862,
+    "active_issues": 1842,
+    "closed_issues": 20,
+    "fast_merge_count": 971,
+    "total_repos": 358,
+    "last_crawl": "2026-12-08T23:56:23.320143Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -550,6 +550,31 @@
       "status": "new"
     },
     {
+      "id": 6883808087,
+      "repo_name": "YoYoGames/GMEXT-Steamworks",
+      "repo_stars": 125,
+      "repo_url": "https://github.com/YoYoGames/GMEXT-Steamworks",
+      "issue_number": 277,
+      "title": "\"Join Friend\" does not work intuitively in the 3.0.0 example project.",
+      "body": "### Description\n\nIn the given example project, once a friend has created a matchmaking lobby, selecting \"Join Friend\" from the Steam's friend list does nothing. There aren't any crashes, errors, or debug messages.\n\nIt's unclear if this is because there are certain criteria not being met (being in a certain room? being run with certain arguments?), or if it's because the \"Join Friend\" feature isn't included in the example project.\n\nSeeing as the extension requires things be done in a very specific process, the lack of comments/documentation on this front makes it very unclear what the expected process is.\n\n### Location Of The Problem\n\nhttps://github.com/YoYoGames/GMEXT-Steamworks/tree/main/source/Steamworks_gml\n\n### Expected Change\n\nDocumentation/examples regarding the expected processes when clicking \"Join Friend\"",
+      "html_url": "https://github.com/YoYoGames/GMEXT-Steamworks/issues/277",
+      "comments_count": 0,
+      "labels": [
+        "documentation",
+        "Steamworks",
+        "extension"
+      ],
+      "language": "HTML",
+      "created_at": "2026-12-08T23:54:06Z",
+      "updated_at": "2026-12-08T23:54:06Z",
+      "merge_velocity_hours": 5.0,
+      "merge_verdict": "🔥 CỰC DỄ (TB 5.0h là merge)",
+      "agent_score": 90,
+      "has_code_block": 0,
+      "crawled_at": "2026-12-08T23:56:23.319492Z",
+      "status": "new"
+    },
+    {
       "id": 6424047814,
       "repo_name": "Log2n-io/Typhon",
       "repo_stars": 253,
@@ -1025,6 +1050,29 @@
       "agent_score": 85,
       "has_code_block": 1,
       "crawled_at": "2026-10-31T18:05:46.365888Z",
+      "status": "new"
+    },
+    {
+      "id": 6880980681,
+      "repo_name": "debpalash/VoiceStudio",
+      "repo_stars": 124666,
+      "repo_url": "https://github.com/debpalash/VoiceStudio",
+      "issue_number": 4712,
+      "title": "Engine and model installs can stall with no progress for up to an hour",
+      "body": "Reported by 4–5 people on Discord (Oct 27 – Dec 5 2026, Windows NVIDIA, 0.5.7–0.5.8): VoxCPM2 and model-catalogue installs sit on a large `nvidia-*` wheel download with no percentage, then fail or never finish.\n\n**Likely cause:** `backend/services/sidecar_install.py` runs `uv pip install` through `_run_logged` with only a whole-process timeout (`_UV_PIP_INSTALL_TIMEOUT_S = 3600`). There is no idle watchdog, no mirror fallback and no byte progress, unlike first-run setup, which got these guards in 0.5.9 (#4476, #4645). Setup's own guard also fires only at zero bytes, so a mirror trickling at KB/s is never switched.\n\n**Fix:** an idle-output watchdog that kills and retries once through the other source, progress parsed from uv's `Downloading` lines, and the stalled host named in the error; plus a throughput floor for setup's prefetch.",
+      "html_url": "https://github.com/debpalash/VoiceStudio/issues/4712",
+      "comments_count": 0,
+      "labels": [
+        "bug"
+      ],
+      "language": "Python",
+      "created_at": "2026-12-08T20:59:27Z",
+      "updated_at": "2026-12-08T21:11:35Z",
+      "merge_velocity_hours": 3.3,
+      "merge_verdict": "🔥 CỰC DỄ (TB 3.3h là merge)",
+      "agent_score": 75,
+      "has_code_block": 0,
+      "crawled_at": "2026-12-08T23:56:23.309665Z",
       "status": "new"
     },
     {
@@ -6992,48 +7040,6 @@
       "agent_score": 75,
       "has_code_block": 1,
       "crawled_at": "2026-11-06T00:50:40.373503Z",
-      "status": "new"
-    },
-    {
-      "id": 6220617087,
-      "repo_name": "debpalash/VoiceStudio",
-      "repo_stars": 101919,
-      "repo_url": "https://github.com/debpalash/VoiceStudio",
-      "issue_number": 3826,
-      "title": "[Bug] crypto.randomUUID is not a function",
-      "body": "<!-- Click Submit at the bottom of this page to file the issue.\n     Review the auto-captured environment info below and add anything\n     about what you were doing when the bug happened. -->\n\n## Describe the bug\n\n<!-- e.g. \"Synthesize failed in Design mode after picking Narrator personality\" -->\n\n## Error\n\n```\ncrypto.randomUUID is not a function\nTypeError: crypto.randomUUID is not a function\n    at mg (http://192.168.0.110:3901/assets/workflows-page-__8KUNbG.js:8:38966)\n    at hg (http://192.168.0.110:3901/assets/workflows-page-__8KUNbG.js:8:39050)\n    at _g (http://192.168.0.110:3901/assets/workflows-page-__8KUNbG.js:8:41974)\n    at Pg (http://192.168.0.110:3901/assets/workflows-page-__8KUNbG.js:8:46319)\n    at http://192.168.0.110:3901/assets/workflows-page-__8KUNbG.js:8:46446\n    at ms (http://192.168.0.110:3901/assets/index-QjJZSQ4D.js:12:54072)\n    at Object.useState (http://192.168.0.110:3901/assets/index-QjJZSQ4D.js:12:62170)\n    at e.useState (http://192.168.0.110:3901/assets/react-Cvdyeg_0.js:1:7663)\n    at Fg (http://192.168.0.110:3901/assets/workflows-page-__8KUNbG.js:8:46441)\n    at wb (http://192.168.0.110:3901/assets/workflows-page-__8KUNbG.js:10:60959)\n```\n\n## Environment\n\n**Summary:** crypto.randomUUID is not a function\n**App:** VoiceStudio 0.5.7 (build beeaae082)\n**Shell:** Electron\nTTS: omnivoice\nASR: faster-whisper\n\n## Backend reachability\n\n**Connection:** `browser`\n**Last backend response:** 0 s before this report\n\n## Recent actions\n\n```\n15:38:43 view:settings/models\n```\n\n## What I was doing\n\n<!-- step-by-step would help us reproduce -->\n",
-      "html_url": "https://github.com/debpalash/VoiceStudio/issues/3826",
-      "comments_count": 0,
-      "labels": [],
-      "language": "Python",
-      "created_at": "2026-11-05T09:39:32Z",
-      "updated_at": "2026-11-05T09:39:32Z",
-      "merge_velocity_hours": 1.2,
-      "merge_verdict": "🔥 CỰC DỄ (TB 1.2h là merge)",
-      "agent_score": 75,
-      "has_code_block": 1,
-      "crawled_at": "2026-11-06T00:50:40.371332Z",
-      "status": "new"
-    },
-    {
-      "id": 2485990415,
-      "repo_name": "6tail/lunar-python",
-      "repo_stars": 691,
-      "repo_url": "https://github.com/6tail/lunar-python",
-      "issue_number": 17,
-      "title": "農曆2057年8月和2097年6月只有29天?還是有30天?",
-      "body": "Q1:\r\nfrom lunar_python import Lunar, Solar\r\nlunar = Lunar.fromYmd(2057,8,30)\r\noutput:\r\nTraceback (most recent call last):\r\n  File \"<stdin>\", line 1, in <module>\r\n  File \"/home/etown/lunar-python/lunar_python/Lunar.py\", line 188, in fromYmd\r\n    return Lunar(lunar_year, lunar_month, lunar_day, 0, 0, 0)\r\n  File \"/home/etown/lunar-python/lunar_python/Lunar.py\", line 23, in __init__\r\n    raise Exception(\"only %d days in lunar year %d month %d\" % (days, lunar_year, lunar_month))\r\nException: only 29 days in lunar year 2057 month 8\r\n\r\nQ2:\r\nfrom lunar_python import Lunar, Solar\r\nlunar = Lunar.fromYmd(2097,6,30)\r\noutput:\r\nTraceback (most recent call last):\r\n  File \"<stdin>\", line 1, in <module>\r\n  File \"/home/etown/lunar-python/lunar_python/Lunar.py\", line 188, in fromYmd\r\n    return Lunar(lunar_year, lunar_month, lunar_day, 0, 0, 0)\r\n  File \"/home/etown/lunar-python/lunar_python/Lunar.py\", line 23, in __init__\r\n    raise Exception(\"only %d days in lunar year %d month %d\" % (days, lunar_year, lunar_month))\r\nException: only 29 days in lunar year 2097 month 6\r\n\r\n我知道API訊息是跟我說農曆2057年8月只有29天(2097年6月也只有29天)，但是我查詢其他網頁的農曆資料時，發現他們都是8月有30天(2097年6月也有30天)，請問是API有問題? 還是其他網頁有問題?\r\nhttps://ytliu0.github.io/ChineseCalendar/index_chinese.html\r\n![image](https://github.com/user-attachments/assets/04ad26b8-b181-4cca-b275-986bae60eb9a)\r\nhttps://wisdom-life.in/calendar/lunar-calendar/2057/9/28\r\n![image](https://github.com/user-attachments/assets/470f242d-1ce8-4d55-9f7d-2a552e06c765)\r\n以下是農曆2097年6月30日\r\nhttps://ytliu0.github.io/ChineseCalendar/index_chinese.html\r\n![20970630-01](https://github.com/user-attachments/assets/7336c5bf-f62c-45f6-9649-26925ec87190)\r\nhttps://wisdom-life.in/calendar/lunar-calendar/2097/8/7\r\n![image](https://github.com/user-attachments/assets/0c8189e1-d218-4f32-9ceb-5909702970fc)\r\n",
-      "html_url": "https://github.com/6tail/lunar-python/issues/17",
-      "comments_count": 5,
-      "labels": [],
-      "language": "Python",
-      "created_at": "2024-08-26T06:04:02Z",
-      "updated_at": "2026-10-14T01:17:18Z",
-      "merge_velocity_hours": 17.1,
-      "merge_verdict": "🔥 CỰC DỄ (TB 17.1h là merge)",
-      "agent_score": 75,
-      "has_code_block": 0,
-      "crawled_at": "2026-11-05T11:56:08.514457Z",
       "status": "new"
     }
   ],
