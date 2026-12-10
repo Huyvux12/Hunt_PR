@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-10T01:18:54.141359+00:00",
+  "generated_at": "2026-12-10T16:28:05.938672+00:00",
   "stats": {
-    "total_issues": 1897,
-    "active_issues": 1877,
+    "total_issues": 1914,
+    "active_issues": 1894,
     "closed_issues": 20,
-    "fast_merge_count": 994,
-    "total_repos": 362,
-    "last_crawl": "2026-12-10T01:18:54.117364Z",
+    "fast_merge_count": 998,
+    "total_repos": 364,
+    "last_crawl": "2026-12-10T16:28:05.916878Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -1050,6 +1050,62 @@
       "agent_score": 85,
       "has_code_block": 1,
       "crawled_at": "2026-10-31T18:05:46.365888Z",
+      "status": "new"
+    },
+    {
+      "id": 6924466551,
+      "repo_name": "NousResearch/hermes-agent",
+      "repo_stars": 270029,
+      "repo_url": "https://github.com/NousResearch/hermes-agent",
+      "issue_number": 167520,
+      "title": "Desktop: the first user message is missing when a plugin-started session is opened in the main chat",
+      "body": "## Summary\n\nA desktop plugin starts a chat session through the host's own gateway client (`host.request`): first `session.create`, then `prompt.submit`. The turn finishes. The user then opens the session from the sidebar as a normal chat in the same desktop run. The assistant reply shows, but the first user message does not. A reload (Cmd+R) shows the message.\n\nRelated: #154452 (Desktop plugin SDK — create a chat and send into it from a plugin).\n\n## Evidence that the server is correct\n\n- `state.db` stores the user row first, in the same shape as a native desktop chat (`display_metadata` has `gateway_input_owner` and `submission_id`).\n- `GET /api/sessions/<id>/messages` (`hermes_cli/web_routers/sessions.py:975`) returns the user row first.\n\n## Mechanism\n\nPaths under `apps/desktop/src`; server build `c8187f2` (2026.9.24).\n\n1. `use-message-stream/gateway-event/index.ts:222-237` routes every event by its `session_id`. No check confirms that this window owns the session, so the plugin's turn events reach the host's own stream handler.\n2. `use-session-state-cache.ts:320-327` (`ensureSessionState`) creates a `ClientSessionState` for an unknown runtime id. Then `session.info` sends `stored_session_id` (`tui_gateway/server.py:1492`), and `gateway-event/session-info.ts:556-581` maps the stored id to that runtime id.\n3. The prompt is never echoed as an event, so this cached state holds no user bubble.\n4. On `message.complete` (`use-message-stream/index.ts` ~844-1181):\n   - `bindReceiptUserRows` (`receipt-user-rows.ts:42-70`) finds no `user-<submission_id>` anchor, so it binds nothing.\n   - `shouldHydrate` is false, because `sawAssistantPayload` is true and `adoptedRunningTurn` is false. The comment there describes this case: a turn this window did not start arrives reply-first with no prompt row, so it must hydrate. But only a resume or activate marks a turn as adopted. A turn that a plugin started over the host's socket is treated as a turn this window started.\n5. Nothing references the settled state, so the host evicts it (`store/session-states.ts:946-955`, `use-session-state-cache.ts:223-231`). `flushSettledTranscriptTail` (`store/session-transcript-tail-flush.ts:16-47`) writes the reply-only tail to localStorage (`hermes.transcript-tail.v2-index`).\n6. When the user opens the session, the warm resume path (`use-session-actions/index.ts:1302-1797`) shows this reply-only cache.\n\n**Not confirmed:** the exact step that skips the REST graft. Candidates: `publishDegradedWarmCache` (~1418), an activate error (~1814-1819), and `hydration.owns()` returning false (~1631).\n\n## Proposed fix\n\nTreat a turn this window did not submit (no local `user-<submission_id>` and no pending submit) as adopted, so that `message.complete` hydrates the stored transcript.\n\nAlternatives: do not feed events for sessions with no local owner into the session cache, or do not flush their tail.\n\n## Repro\n\n1. Install a plugin that calls `host.request('session.create', {title})` and then `host.request('prompt.submit', {session_id, text})`.\n2. Let the turn complete.\n3. Open the session from the sidebar. **The first user message is missing.**\n4. Reload the app and open the session again. The first user message shows.\n",
+      "html_url": "https://github.com/NousResearch/hermes-agent/issues/167520",
+      "comments_count": 0,
+      "labels": [
+        "type/bug",
+        "P3",
+        "comp/desktop",
+        "area/sessions",
+        "area/streaming",
+        "desktop/chat",
+        "desktop/sessions"
+      ],
+      "language": "Python",
+      "created_at": "2026-12-10T15:54:55Z",
+      "updated_at": "2026-12-10T15:56:46Z",
+      "merge_velocity_hours": 10.2,
+      "merge_verdict": "🔥 CỰC DỄ (TB 10.2h là merge)",
+      "agent_score": 75,
+      "has_code_block": 0,
+      "crawled_at": "2026-12-10T16:28:05.900399Z",
+      "status": "new"
+    },
+    {
+      "id": 6924493214,
+      "repo_name": "NousResearch/hermes-agent",
+      "repo_stars": 270029,
+      "repo_url": "https://github.com/NousResearch/hermes-agent",
+      "issue_number": 167521,
+      "title": "[Feature]: Redesigned sidebar forces the machine/agent list on every chat view",
+      "body": "### Problem or Use Case\n\nTitle: Redesigned sidebar forces the machine/agent list on every chat view\n\nFeedback on the redesigned interface (Settings → Appearance → Redesigned interface).\n\nHonestly, this design is idiotic and anti-human: in the new sidebar, chats are nested under their agents, and agents are grouped under the \"This device\" machine header. On a single-machine setup where I mostly use one agent, this header and the full agent roster dominate the conversation sidebar on every view.\n\nIt gets worse when one agent works across multiple projects: the sidebar turns into machine → agent → project → sessions, a four-level nesting tree just to reach a chat. Finding a recent conversation means expanding several layers every time, and there is no flat list that shows all recent chats across projects in one place. For anyone juggling several projects under one agent, this is even more anti-human.\n\nWhat I found:\n\n- There is no option to hide the machine group or the agent list — it is a fixed part of the redesigned layout.\n- Collapsing the section only works as a workaround: the \"This device\" header row still takes up space, and the collapse state is purely a per-device UI memory.\n- The only escape is turning off the redesigned interface entirely, which throws away the rest of the new layout. That is an all-or-nothing choice.\n\nGrouping by machine/agent makes sense for a fleet of remote connections, but it should not be mandatory for everyone.\n\nRequest: add a sidebar option (e.g. \"Group chats by agent/machine\" toggle, or \"Flat chat list\") so users can hide the machine group and the agent roster, and see a flat, recency-sorted chat list across projects — instead of having to revert the whole interface to classic.\n\n\n### Proposed Solution\n\n- There is no option to hide the machine group or the agent list — it is a fixed part of the redesigned layout.\n- Collapsing the section only works as a workaround: the \"This device\" header row still takes up space, and the collapse state is purely a per-device UI memory.\n- The only escape is turning off the redesigned interface entirely, which throws away the rest of the new layout. That is an all-or-nothing choice.\n\n\n### Alternatives Considered\n\nadd a sidebar option (e.g. \"Group chats by agent/machine\" toggle, or \"Flat chat list\") so users can hide the machine group and the agent roster, and see a flat, recency-sorted chat list across projects — instead of having to revert the whole interface to classic.\n\n\n### Feature Type\n\nOther\n\n### Scope\n\nNone\n\n### Contribution\n\n- [ ] I'd like to implement this myself and submit a PR\n\n### Debug Report (optional)\n\n```shell\n\n```",
+      "html_url": "https://github.com/NousResearch/hermes-agent/issues/167521",
+      "comments_count": 0,
+      "labels": [
+        "type/feature",
+        "P3",
+        "comp/desktop",
+        "desktop/settings",
+        "desktop/sessions"
+      ],
+      "language": "Python",
+      "created_at": "2026-12-10T15:56:11Z",
+      "updated_at": "2026-12-10T15:58:51Z",
+      "merge_velocity_hours": 10.2,
+      "merge_verdict": "🔥 CỰC DỄ (TB 10.2h là merge)",
+      "agent_score": 75,
+      "has_code_block": 1,
+      "crawled_at": "2026-12-10T16:28:05.898384Z",
       "status": "new"
     },
     {
@@ -6995,53 +7051,6 @@
       "agent_score": 75,
       "has_code_block": 1,
       "crawled_at": "2026-11-07T15:29:09.992745Z",
-      "status": "new"
-    },
-    {
-      "id": 6260770961,
-      "repo_name": "rddmwmddr/android-ad-cleaner",
-      "repo_stars": 6896,
-      "repo_url": "https://github.com/rddmwmddr/android-ad-cleaner",
-      "issue_number": 819,
-      "title": "段内静默跳过（二）：有兜底的段落在兜底也不通时仍标「成功」",
-      "body": "拆自 #776 的三轴审查结论。#776 只修了「返回值被直接丢掉」的 8 处，票面把下面几处归为 C 类「返回值被消费且按失败处理——不用改」。审查逐个跑过，这几处在兜底失败时仍然是裸 `return` / `break`，段内一项没做，`FAILED_STEPS` 为空、退出码 0、结果页标「成功」——正是 #776 要消灭的形态。\n\n## 现象\n\n| 位置 | 现状 | 触发 |\n|---|---|---|\n| `recipes/honor-PNM-AN10/recipe.py`「广告跟踪」段 | `if not p.setting(\"广告\", \"广告与隐私\"):` 之后走菜单（隐私和安全 → 其他隐私和安全功能 → 广告与隐私），三步任一失败就裸 `return` | 设置搜索框打不开（`recipe.py` 记着 #88 / #99 的 MagicOS 10 机型）且菜单入口改名 / 不在当前页 |\n| `recipes/vivo-V2303A/recipe.py`「全局搜索」段 | `if not p.setting(\"全局搜索\"): break`，跳出三个子页的循环，本段直接结束 | 设置搜索不可用 |\n| `recipes/redmi-25060RK16C/recipe.py`「系统广告」段 | 搜索失败后走菜单，全程 `maybe()` 守卫，都点不通时什么也没做就结束 | HyperOS 菜单路径变化 |\n\n第一条尤其要紧：`honor-PNM-AN10` 是 HONOR 家族的参考脚本（`tool/run.py` 的 `REFERENCE[\"honor\"]`），没有专用脚本的荣耀机都借它跑；#639 的报告日志里出现的正是这一段。\n\n## 根因\n\n`Phone.setting()` 只返回 `False`、不抛异常，`@step` 装饰器只认异常。返回值被消费了不等于失败被记录了——兜底那一支如果也只是 `return`，段内结局照样是「成功」。\n\n#776 的 AST 守卫按票面的形状判据只检查「返回值有没有被拿去判」，`if not p.setting(...):` 里写 `raise` 还是 `return` 它分不出（`tests/test_recipe_setting_checked.py` 的 `TheGuardItself` 里有一条用例把这条边界钉住了）。\n\n## 建议方案\n\n脚本侧同样的修法：兜底也走不通时 `raise`，让本段进 `FAILED_STEPS`。\n\n- `honor-PNM-AN10` 广告跟踪：菜单三步任一失败 → `raise RuntimeError(\"没找到「广告与隐私」入口\")`。\n- `vivo-V2303A` 全局搜索：`break` 改成 `raise`。注意段序上它紧跟「系统广告」，用户会看到「系统广告 失败 / 全局搜索 成功」并存的结论。\n- `redmi-25060RK16C` 系统广告：菜单路径没点进「广告服务」→ `raise`。\n\n要一并决定的两件事：\n\n1. 是否把 AST 守卫收紧成「`if not p.setting(...)` 的分支体必须能 raise」——三处 B 类的兜底都靠带 raise 的 helper（`row()` / `close_named()`）收尾，静态看不出来，需要另想判据。\n2. #776 的票面把 `honor-PNM-AN10` 广告跟踪归为「按失败处理」，但代码里是裸 `return`；这条分类当时就写错了。\n\n## 验收\n\n- 三处兜底也失败时，日志出现 `未完成步骤：<段名>`，退出码非 0，结果页该段标「失败」。\n- 兜底走通时仍 `rc == 0`，行为与现在一致。\n- `vivo-V2303A` 的 `tests/test_vivo_v2303a_recipe.py` 里钉住 `break` 静默行为的用例一并改。\n- 单测覆盖三处「搜索失败 + 兜底也失败」，以及 `python -m unittest discover -s tests` 全绿。\n\n## 关联\n\n- #776 / PR #818：只覆盖没有兜底的 8 处。\n- #639 / PR #799：YOYO 段当时明确写成「不算失败步」，已被 #776 推翻。\n\n*This was generated by AI during implementation review.*",
-      "html_url": "https://github.com/rddmwmddr/android-ad-cleaner/issues/819",
-      "comments_count": 0,
-      "labels": [
-        "bug",
-        "needs-triage"
-      ],
-      "language": "Python",
-      "created_at": "2026-11-07T15:21:21Z",
-      "updated_at": "2026-11-07T15:21:21Z",
-      "merge_velocity_hours": 0.1,
-      "merge_verdict": "🔥 CỰC DỄ (TB 0.1h là merge)",
-      "agent_score": 75,
-      "has_code_block": 0,
-      "crawled_at": "2026-11-07T15:29:09.983185Z",
-      "status": "new"
-    },
-    {
-      "id": 6235996037,
-      "repo_name": "turnstonelabs/turnstone",
-      "repo_stars": 1678,
-      "repo_url": "https://github.com/turnstonelabs/turnstone",
-      "issue_number": 1570,
-      "title": "preview: page_title and inject_base_href count tags inside comments and scripts",
-      "body": "`page_title` and `inject_base_href` in `turnstone/core/preview.py` find a page's `<title>`, `<head>`, `<html>`, doctype and `<base>` by searching the first 64 KB for their opening text. They don't skip comments or script text, so tags inside them count, and two title edges go wrong:\n\n```python\npage_title(\"<!-- <title>Old</title> --><title>New</title>\")\n# 'Old': a title inside a comment wins over the real one\npage_title(\"<title>a</title ><p>b</p><title>c</title>\")\n# 'a</title ><p>b</p><title>c': an end tag with a space doesn't end the title\npage_title(\"<titlebar>x</titlebar><title>Real</title>\")\n# 'x</titlebar><title>Real': a longer tag name counts as a title\ninject_base_href(\"<head><script>s='<base href=x>'</script></head>\", \"https://a.example/\")\n# returned unchanged: a <base in a script counts as the page's own base\ninject_base_href(\"<!-- <head> --><body>x\", \"https://a.example/\")\n# '<!-- <head><base href=\"https://a.example/\"> --><body>x': the base lands inside the comment\n```\n\n**Effect.** The title shows in the preview pane and in `open_preview`'s tool result, so the model reads a wrong title too. A page that gets no base, or gets it inside a comment, has its relative links (and, with remote assets allowed, its images and styles) resolve against turnstone's address instead of the page's, where they 404.\n\n**Possible fix.** A forward scan that skips comments and script and style text, takes a tag name only when whitespace, `/` or `>` follows it, and ends a title at `</title` followed by whitespace, `/` or `>`. `web_fetch`'s reader in `turnstone/core/web.py` already does this, but only inside its text conversion; sharing it would need a way to walk tags outside that conversion.\n\nThe fix for #1568 makes these lookups linear and keeps their results on purpose, so this would be the first change to what they find.\n",
-      "html_url": "https://github.com/turnstonelabs/turnstone/issues/1570",
-      "comments_count": 0,
-      "labels": [
-        "bug"
-      ],
-      "language": "Python",
-      "created_at": "2026-11-06T03:15:16Z",
-      "updated_at": "2026-11-06T03:15:16Z",
-      "merge_velocity_hours": 2.8,
-      "merge_verdict": "🔥 CỰC DỄ (TB 2.8h là merge)",
-      "agent_score": 75,
-      "has_code_block": 1,
-      "crawled_at": "2026-11-07T08:27:22.563021Z",
       "status": "new"
     }
   ],
