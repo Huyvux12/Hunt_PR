@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-16T15:52:43.462042+00:00",
+  "generated_at": "2026-12-16T22:55:41.080635+00:00",
   "stats": {
-    "total_issues": 2069,
-    "active_issues": 2048,
+    "total_issues": 2081,
+    "active_issues": 2060,
     "closed_issues": 21,
-    "fast_merge_count": 1088,
-    "total_repos": 387,
-    "last_crawl": "2026-12-16T15:52:43.445547Z",
+    "fast_merge_count": 1095,
+    "total_repos": 388,
+    "last_crawl": "2026-12-16T22:55:41.064163Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -1073,6 +1073,32 @@
       "agent_score": 85,
       "has_code_block": 1,
       "crawled_at": "2026-10-31T18:05:46.365888Z",
+      "status": "new"
+    },
+    {
+      "id": 7064843579,
+      "repo_name": "NousResearch/hermes-agent",
+      "repo_stars": 273534,
+      "repo_url": "https://github.com/NousResearch/hermes-agent",
+      "issue_number": 171342,
+      "title": "Desktop 1.0.5 (bundled macOS) spawns a local gateway although the primary machine is remote",
+      "body": "**Version:** Hermes Agent.app 1.0.5 (signed DMG, commit e84079c3), macOS 26.7.3 arm64. Remote backend: Hermes 1.0.5 gateway Webapp on `http://<lan-ip>:9120`, basic auth.\n\n**Setup:** Fresh install with no other Hermes on the machine. `gateway-connections.json` has `primary: <remote-id>`, `launchMode: primary`, and only the app-managed `local` entry plus that remote. I never selected or opened \"This device\".\n\n**Expected:** No local backend. `shouldDeferLocalEnumeration()` and its comment (\"enumerating 'This device' would SPAWN a local backend this user has never asked for\") say the local entry stays connect-on-demand while the primary is remote.\n\n**Actual:** On every launch, about 2 s after `renderer.ready`, the app starts the bundled payload (`gateway run` under launchd label `com.nousresearch.hermes.runtime.*`), and \"This device\" then shows as connected. If the gateway is stopped while the app runs, the app restarts it.\n\n**Log (desktop.log, clean launch):**\n```\n[boot] Remote Hermes backend is ready\n[hermes:api GET /api/hermes/update/check] Error: Passive read: no warm backend for \"conn:local::default\"\n[boot] renderer.ready +0ms (1506ms)\n[backend] using bundled payload at …/agent-payload\n[fleet-roster] local: roster enumeration timed out\n[fleet-roster] local: connection recovered\n```\nSomething dials `conn:local::default` non-passively right after `renderer.ready`, maybe the update check retry or the Nous auth-host path. Once that child is pooled, the roster's defer check no longer applies.\n\n**Ask:** Desktops whose primary is remote should not spawn a local backend unless the user opens \"This device\". An option to hide or disable the local entry would also solve it.\n",
+      "html_url": "https://github.com/NousResearch/hermes-agent/issues/171342",
+      "comments_count": 0,
+      "labels": [
+        "type/bug",
+        "P2",
+        "comp/desktop",
+        "desktop/connection"
+      ],
+      "language": "Python",
+      "created_at": "2026-12-16T22:51:36Z",
+      "updated_at": "2026-12-16T22:54:05Z",
+      "merge_velocity_hours": 7.4,
+      "merge_verdict": "🔥 CỰC DỄ (TB 7.4h là merge)",
+      "agent_score": 75,
+      "has_code_block": 1,
+      "crawled_at": "2026-12-16T22:55:41.050765Z",
       "status": "new"
     },
     {
@@ -7022,30 +7048,6 @@
       "agent_score": 75,
       "has_code_block": 0,
       "crawled_at": "2026-11-10T20:17:55.380902Z",
-      "status": "new"
-    },
-    {
-      "id": 6314992600,
-      "repo_name": "kirodotdev/KiroCrew",
-      "repo_stars": 4878,
-      "repo_url": "https://github.com/kirodotdev/KiroCrew",
-      "issue_number": 34770,
-      "title": "[bug] KAS oauth notice says the kiro-cli backend supports sign-in, but a Kiro CLI pick runs on KAS",
-      "body": "### Existing issues\n\n- [x] I searched open issues and this is not already reported.\n\n### KiroCrew version\n\nmain (also 0.12.1)\n\n### Release channel\n\nStable\n\n### How is it installed?\n\nDesktop app\n\n### Platform\n\nmacOS\n\n### What happened\n\nThe KAS session-start notice for a dropped `oauth` block ends with \"The kiro-cli backend supports it.\" (`spec_keys_notice` in `src/kiro_crew/agent_sdk/spec_hooks.py`), and the `withhold_oauth` log line says the same (`src/kiro_crew/mcp_oauth_projection.py`).\n\nThat advice does not hold where kiro-cli offers its v3 engine: a stored Kiro CLI pick then loads as KAS (`kiro_cli_pick_backend` in `src/kiro_crew/agent_sdk/backends.py`, read in `_read_backend_choice` in `src/kiro_crew/config/loader_builders.py`), so switching harness keeps the server's `oauth` block dropped. Found while reviewing #34749, which removed the same advice from the MCP Servers row.\n\n### Steps to reproduce\n\n1. kiro-cli with the v3 engine installed, Agent Harness set to Kiro CLI.\n2. A remote MCP server with `\"oauth\": {\"clientId\": \"<id>\"}`.\n3. Start a chat: the session still runs on KAS and the server still cannot sign in.\n\n### Relevant log output\n\n```shell\nN/A\n```\n\n### Anything else\n\nFix: drop \"The kiro-cli backend supports it.\" from the notice and the log line, or say it only when the Kiro CLI pick resolves to the v2 launch.\n",
-      "html_url": "https://github.com/kirodotdev/KiroCrew/issues/34770",
-      "comments_count": 0,
-      "labels": [
-        "bug",
-        "channel: stable"
-      ],
-      "language": "Python",
-      "created_at": "2026-11-10T20:13:53Z",
-      "updated_at": "2026-11-10T20:14:05Z",
-      "merge_velocity_hours": 7.2,
-      "merge_verdict": "🔥 CỰC DỄ (TB 7.2h là merge)",
-      "agent_score": 75,
-      "has_code_block": 1,
-      "crawled_at": "2026-11-10T20:17:55.376031Z",
       "status": "new"
     }
   ],
