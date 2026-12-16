@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-16T04:57:08.267789+00:00",
+  "generated_at": "2026-12-16T15:52:43.462042+00:00",
   "stats": {
-    "total_issues": 2049,
-    "active_issues": 2028,
+    "total_issues": 2069,
+    "active_issues": 2048,
     "closed_issues": 21,
-    "fast_merge_count": 1079,
-    "total_repos": 385,
-    "last_crawl": "2026-12-16T04:57:08.243348Z",
+    "fast_merge_count": 1088,
+    "total_repos": 387,
+    "last_crawl": "2026-12-16T15:52:43.445547Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -1073,6 +1073,27 @@
       "agent_score": 85,
       "has_code_block": 1,
       "crawled_at": "2026-10-31T18:05:46.365888Z",
+      "status": "new"
+    },
+    {
+      "id": 7039936255,
+      "repo_name": "codeWithNitish01/OpenUltron",
+      "repo_stars": 745,
+      "repo_url": "https://github.com/codeWithNitish01/OpenUltron",
+      "issue_number": 50,
+      "title": "Feature: per-model failover for the voice brain without requiring a router",
+      "body": "\n### Problem Statement\n\nThe voice brain tries one cloud model and then the local one. Using a provider directly (without OmniRoute) is not supported, and after one model's error there is no second cloud model to try.\n\n### Proposed Solution\n\nAn ordered list of OpenAI-compatible targets, skipping a model or a whole provider for a time depending on the error (bad key, quota, rate limit, missing model, server error). A reply is never continued by a second model.\n\nOmniRoute combos already provide much of this, so please say if you would rather keep failover entirely in the router.\n\nStatus: prototype. Errors were simulated; failover to a second model was seen live once with an invalid primary model. A real quota exhaustion has not been observed.\n\n### Primitive Area\n\nIntelligence\n\n### Alternatives Considered\n\nOmniRoute combos (current); reusing `server/cloud_router.py`, which serves the chat routes.\n",
+      "html_url": "https://github.com/codeWithNitish01/OpenUltron/issues/50",
+      "comments_count": 1,
+      "labels": [],
+      "language": "Python",
+      "created_at": "2026-12-15T23:51:54Z",
+      "updated_at": "2026-12-16T12:07:34Z",
+      "merge_velocity_hours": 3.4,
+      "merge_verdict": "🔥 CỰC DỄ (TB 3.4h là merge)",
+      "agent_score": 75,
+      "has_code_block": 0,
+      "crawled_at": "2026-12-16T15:52:43.443371Z",
       "status": "new"
     },
     {
@@ -7025,29 +7046,6 @@
       "agent_score": 75,
       "has_code_block": 1,
       "crawled_at": "2026-11-10T20:17:55.376031Z",
-      "status": "new"
-    },
-    {
-      "id": 6264737178,
-      "repo_name": "urwid/urwid",
-      "repo_stars": 3027,
-      "repo_url": "https://github.com/urwid/urwid",
-      "issue_number": 1602,
-      "title": "[docs] update re new features",
-      "body": "##### Description:\nhttps://github.com/urwid/urwid/blob/28cf30e428d41c44a4e69e2a8c64b59e54693f70/docs/manual/overview.rst?plain=1#L23-L26\nmaybe needs an update with all the new features added to Urwid recently\n\nThe manual and tutorial could also use some updated examples with Table and other new features.\n\n##### Affected versions (if applicable)\n- [X] `master` branch (specify commit)\n- [X] Latest stable version from `pypi`\n",
-      "html_url": "https://github.com/urwid/urwid/issues/1602",
-      "comments_count": 5,
-      "labels": [
-        "docs"
-      ],
-      "language": "Python",
-      "created_at": "2026-11-07T22:11:41Z",
-      "updated_at": "2026-11-08T18:12:15Z",
-      "merge_velocity_hours": 4.4,
-      "merge_verdict": "🔥 CỰC DỄ (TB 4.4h là merge)",
-      "agent_score": 75,
-      "has_code_block": 0,
-      "crawled_at": "2026-11-10T12:13:19.316039Z",
       "status": "new"
     }
   ],
