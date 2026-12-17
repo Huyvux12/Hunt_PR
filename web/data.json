@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-17T17:06:27.661080+00:00",
+  "generated_at": "2026-12-17T21:51:02.379119+00:00",
   "stats": {
-    "total_issues": 2126,
-    "active_issues": 2105,
+    "total_issues": 2146,
+    "active_issues": 2125,
     "closed_issues": 21,
-    "fast_merge_count": 1111,
-    "total_repos": 394,
-    "last_crawl": "2026-12-17T17:06:27.639037Z",
+    "fast_merge_count": 1115,
+    "total_repos": 397,
+    "last_crawl": "2026-12-17T21:51:02.353416Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -1073,6 +1073,30 @@
       "agent_score": 85,
       "has_code_block": 1,
       "crawled_at": "2026-10-31T18:05:46.365888Z",
+      "status": "new"
+    },
+    {
+      "id": 7088550575,
+      "repo_name": "unslothai/unsloth",
+      "repo_stars": 84480,
+      "repo_url": "https://github.com/unslothai/unsloth",
+      "issue_number": 24253,
+      "title": "[Bug] keyless API should allow POST /v1/audio/speech",
+      "body": "## Environment\n\n**Where are you using Unsloth?**\nUnsloth desktop application via AppImage\n\n**Operating system and version:**\nCachyOS\n\n**GPU model(s) and accelerator backend:**\nRTX 4070 Super, NVIDIA CUDA\n\n**Versions:**\nUnsloth: 0.1.936-beta\nPackage: 2026.12.10\nBackend Version: v0.1.936-beta\nllama.cpp: b13171-mix-b01aa90\naudio.cpp: v0.9.8-mr3-acemusic-unsloth.1\nOS: Linux-7.3.8-1-cachyos-bore-lto-x86_64-with-glibc2.44\nBackend: CUDA\nGPU: NVIDIA GeForce RTX 4070 SUPER (12 GiB)\nCUDA: 13.0\nPython: 3.13.18\nTorch: 2.13.0+cu130\nTransformers: 5.5.4\n\n## What happened?\n\n**Steps to reproduce:**\n\n1. enable LAN Access and the Keyless API (inference mode)\n2. load a TTS model (i used Kokoro)\n3. acces it over the network, for example:\n$ curl -X POST \\\n  http://192.168.178.36:8880/v1/audio/speech \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"model\": \"YOUR_TTS_MODEL_ID\",\n    \"input\": \"Hello, this is a test of Unsloth text to speech.\",\n    \"voice\": \"tara\",\n    \"response_format\": \"mp3\"\n  }' \\\n  --output speech.mp3\n  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current\n                                 Dload  Upload  Total   Spent   Left   Speed\n100    250 100     96 100    154    475    763                              0\n\n**Expected behavior:**\nit should pass auth without an API key\n\n**Actual behavior:**\n4. receive a http 401 Unauthorized:\n$ cat speech.mp3 \n{\"error\":{\"message\":\"Not authenticated\",\"type\":\"authentication_error\",\"param\":null,\"code\":null}}%\n\n\n**Model and operation involved:**\nKokoro-82M-GGUF · kokoro-82m/Q8_0\n\n## Diagnostics and logs\n21:22:40 [INFO] [backend] {\"timestamp\": \"2026-12-17T21:22:40.016510Z\", \"level\": \"info\", \"event\": \"request_completed\", \"method\": \"POST\", \"path\": \"/v1/audio/speech\", \"status_code\": 401, \"process_time_ms\": 0.52}\n\n## Possible Remedy \nlooks like POST /v1/audio/speech should be included in the whitelist here: https://github.com/unslothai/unsloth/blob/main/studio/backend/utils/keyless_api_access.py",
+      "html_url": "https://github.com/unslothai/unsloth/issues/24253",
+      "comments_count": 0,
+      "labels": [
+        "feature request",
+        "bug"
+      ],
+      "language": "Python",
+      "created_at": "2026-12-17T21:25:54Z",
+      "updated_at": "2026-12-17T21:25:54Z",
+      "merge_velocity_hours": 10.2,
+      "merge_verdict": "🔥 CỰC DỄ (TB 10.2h là merge)",
+      "agent_score": 75,
+      "has_code_block": 0,
+      "crawled_at": "2026-12-17T21:51:02.338894Z",
       "status": "new"
     },
     {
@@ -7035,27 +7059,6 @@
       "agent_score": 75,
       "has_code_block": 1,
       "crawled_at": "2026-11-12T06:04:21.561997Z",
-      "status": "new"
-    },
-    {
-      "id": 6325727640,
-      "repo_name": "Seagey/couch-tv",
-      "repo_stars": 565,
-      "repo_url": "https://github.com/Seagey/couch-tv",
-      "issue_number": 101,
-      "title": "Add an optional ADB helper for importing photos when the TV picker is broken",
-      "body": "Could the repo include an optional computer-side helper for adding local photos on TVs whose document picker is missing or broken?\n\nOn my TCL G10 Google TV (Android 14), Couch TV's photo picker resolves to the placeholder `com.android.tv.frameworkpackagestubs` instead of a usable DocumentsUI. I got local photos imported with a reversible ADB workflow: push the selected PNG/JPG files to shared storage, scan them into the media library, temporarily disable the placeholder only if it was originally enabled so Couch TV can open the working system photo picker, then restore the original package state and restart Couch TV after selection. Couch TV copies selected images into its own app storage; they do not need to stay in shared storage.\n\nWould an opt-in tool under `tv-home/tools/` be useful for this case? It could use an existing ADB connection, verify transferred files, and guide the user through selecting them on the TV. Safety requirements would be important: detect the affected placeholder rather than disabling packages on every TV, preserve the original enabled/disabled state, and restore it on success, cancellation or error. Restarting Couch TV after import would also make the new scenes appear in rotation.\n\nThis worked for importing local photos on the TCL above without USB storage or hosting. The current web-address fallback remains useful on TVs where ADB is unavailable.",
-      "html_url": "https://github.com/Seagey/couch-tv/issues/101",
-      "comments_count": 1,
-      "labels": [],
-      "language": "Python",
-      "created_at": "2026-11-11T09:40:09Z",
-      "updated_at": "2026-11-11T09:59:07Z",
-      "merge_velocity_hours": 1.6,
-      "merge_verdict": "🔥 CỰC DỄ (TB 1.6h là merge)",
-      "agent_score": 75,
-      "has_code_block": 0,
-      "crawled_at": "2026-11-12T06:04:21.559044Z",
       "status": "new"
     }
   ],
