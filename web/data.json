@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-16T22:55:41.080635+00:00",
+  "generated_at": "2026-12-17T03:03:26.014528+00:00",
   "stats": {
-    "total_issues": 2081,
-    "active_issues": 2060,
+    "total_issues": 2097,
+    "active_issues": 2076,
     "closed_issues": 21,
-    "fast_merge_count": 1095,
-    "total_repos": 388,
-    "last_crawl": "2026-12-16T22:55:41.064163Z",
+    "fast_merge_count": 1099,
+    "total_repos": 391,
+    "last_crawl": "2026-12-17T03:03:25.992576Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -1073,6 +1073,29 @@
       "agent_score": 85,
       "has_code_block": 1,
       "crawled_at": "2026-10-31T18:05:46.365888Z",
+      "status": "new"
+    },
+    {
+      "id": 7068300694,
+      "repo_name": "BerriAI/litellm",
+      "repo_stars": 65162,
+      "repo_url": "https://github.com/BerriAI/litellm",
+      "issue_number": 59341,
+      "title": "[Bug]: litellm 1.114.0 wheels on PyPI ship without the Admin UI (_experimental/out missing), /ui returns 404",
+      "body": "### Description\n\n### What happened?\n\nThe `litellm==1.114.0` wheels on PyPI don't contain the Admin UI bundle. `litellm/proxy/_experimental/out/` is missing entirely. After upgrading a pip-based proxy deployment from 1.113.5 to 1.114.0, the proxy starts and the API works, but the UI is unavailable:\n\n- Startup logs show:\n  ```\n  LiteLLM Proxy:ERROR: proxy_server.py:3104 - Packaged UI at .../site-packages/litellm/proxy/_experimental/out is invalid or incomplete. UI may not function correctly.\n  LiteLLM Proxy:ERROR: proxy_server.py:3160 - Selected UI path .../_experimental/out is invalid or incomplete. UI may not work correctly.\n  ```\n- `GET /ui` and `GET /ui/<page>/` return `404 Not Found`.\n\n### Evidence it's a packaging problem\n\nI downloaded the `manylinux_2_28_x86_64` wheel from PyPI for each version and counted the files under `litellm/proxy/_experimental/out/`. The other platform wheels (checked with the first wheel PyPI lists, a macOS build) show the same pattern.\n\n| Version | Files in wheel | Files under `_experimental/out/` | Wheel size |\n|---|---|---|---|\n| 1.113.5 | 4664 | 930 | ~56.6 MB |\n| 1.114.0 | 3843 | 0 | ~48.6 MB |\n\nIn the installed venv:\n- `find <venv> -type d -path '*_experimental/out'` returns nothing.\n- `litellm/proxy/_experimental/` contains only `mcp_server/` and `post_call_rules.py`.\n- `uv pip show -f litellm` and `uv pip show -f litellm-proxy` list no `_experimental/out` files. `litellm-proxy` contains only the `litellm-gateway` binary and its dist-info.\n\nThe v1.114.0 release notes doesn't point to any expected changes in the UI.\n\n### Steps to reproduce\n\n1. Install `litellm[proxy]==1.114.0` from PyPI into a clean venv (I used `uv pip install \"litellm[proxy,extra_proxy]==1.114.0\"`).\n2. Run `ls <venv>/lib/python3.12/site-packages/litellm/proxy/_experimental/`. There is no `out/` directory.\n3. Start the proxy. The \"Packaged UI ... is invalid or incomplete\" errors appear, and `/ui` returns 404.\n\n### Expected behavior\n\nThe wheel should include `litellm/proxy/_experimental/out/` (`index.html`, `_next/`, etc.), as in 1.113.5, so the Admin UI works after `pip install`.\n\n### Environment\n\n- LiteLLM: 1.114.0 (PyPI wheels, `litellm-proxy` 1.114.0, `litellm-enterprise` 0.1.94.post1, `litellm-proxy-extras` 0.4.126.post2)\n- Install method: `uv pip install` into a venv, run as a systemd service\n- OS: Linux (x86_64)\n- Python: 3.12.15\n- DB: PostgreSQL\n\n### Relevant log output\n\n```\nLiteLLM Proxy:ERROR: proxy_server.py:3104 - Packaged UI at /opt/litellm/venv/lib64/python3.12/site-packages/litellm/proxy/_experimental/out is invalid or incomplete. UI may not function correctly.\nINFO:     10.x.x.x:0 - \"GET /ui HTTP/1.1\" 404 Not Found\n```\n\n### Config\n\n```yaml\nN/A\n```\n\n### LiteLLM Version\n\nv1.114.0\n\n### Steps to Repro\n\n1. Install `litellm[proxy]==1.114.0` from PyPI into a clean venv (I used `uv pip install \"litellm[proxy,extra_proxy]==1.114.0\"`).\n2. Run `ls <venv>/lib/python3.12/site-packages/litellm/proxy/_experimental/`. There is no `out/` directory.\n3. Start the proxy. The \"Packaged UI ... is invalid or incomplete\" errors appear, and `/ui` returns 404.\n\n### Which part of LiteLLM is this about?\n\nAdmin UI\n\n### How are you deploying?\n\npip / Python SDK",
+      "html_url": "https://github.com/BerriAI/litellm/issues/59341",
+      "comments_count": 0,
+      "labels": [
+        "bug"
+      ],
+      "language": "Python",
+      "created_at": "2026-12-17T02:52:04Z",
+      "updated_at": "2026-12-17T02:52:04Z",
+      "merge_velocity_hours": 6.0,
+      "merge_verdict": "🔥 CỰC DỄ (TB 6.0h là merge)",
+      "agent_score": 75,
+      "has_code_block": 1,
+      "crawled_at": "2026-12-17T03:03:25.977348Z",
       "status": "new"
     },
     {
@@ -7027,27 +7050,6 @@
       "agent_score": 75,
       "has_code_block": 1,
       "crawled_at": "2026-11-10T20:17:55.384214Z",
-      "status": "new"
-    },
-    {
-      "id": 6314938285,
-      "repo_name": "kirodotdev/KiroCrew",
-      "repo_stars": 4878,
-      "repo_url": "https://github.com/kirodotdev/KiroCrew",
-      "issue_number": 34767,
-      "title": "Spec shows as just started and cannot be opened or removed after its worktree is removed or branch changes",
-      "body": "## Summary\nWhen a spec is created and its worktree is later removed, or the worktree's branch changes, the spec shows up in the UI as if it had just started. Opening it fails with \"Not Found\", and the spec cannot be removed.\n\n## Steps to reproduce\n1. Create a spec. It gets a git worktree and branch.\n2. Remove the worktree (`git worktree remove`), or change the branch checked out in it.\n3. Open the specs list in the dashboard.\n4. Click the spec.\n\n## Actual behavior\n- The spec is listed as if it were just started (progress/state appears reset).\n- Clicking it shows a \"Not Found\" error.\n- Delete/remove on the spec does not work, so it is stuck in the list.\n\n## Expected behavior\n- The spec's state should not depend on the worktree still existing on the expected branch. If the worktree or branch is gone, show a clear \"worktree missing\" or \"branch changed\" state.\n- The spec should always be removable, even when its worktree is missing.\n- Ideally offer to recreate or re-attach the worktree.\n\n## Environment\n- Kiro Crew 0.12.1 (source checkout)\n- Linux, dashboard UI\n\n## Notes\nLikely cause (not verified): spec state is resolved through the worktree path or branch, so a missing worktree makes lookup return 404 in both the detail and delete paths.\n",
-      "html_url": "https://github.com/kirodotdev/KiroCrew/issues/34767",
-      "comments_count": 1,
-      "labels": [],
-      "language": "Python",
-      "created_at": "2026-11-10T20:10:32Z",
-      "updated_at": "2026-11-10T20:17:47Z",
-      "merge_velocity_hours": 7.2,
-      "merge_verdict": "🔥 CỰC DỄ (TB 7.2h là merge)",
-      "agent_score": 75,
-      "has_code_block": 0,
-      "crawled_at": "2026-11-10T20:17:55.380902Z",
       "status": "new"
     }
   ],
