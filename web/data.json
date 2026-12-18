@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-18T01:15:50.708554+00:00",
+  "generated_at": "2026-12-18T07:50:15.433275+00:00",
   "stats": {
-    "total_issues": 2155,
-    "active_issues": 2134,
+    "total_issues": 2171,
+    "active_issues": 2150,
     "closed_issues": 21,
-    "fast_merge_count": 1124,
+    "fast_merge_count": 1135,
     "total_repos": 398,
-    "last_crawl": "2026-12-18T01:15:50.684177Z",
+    "last_crawl": "2026-12-18T07:50:15.408003Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -1073,6 +1073,27 @@
       "agent_score": 85,
       "has_code_block": 1,
       "crawled_at": "2026-10-31T18:05:46.365888Z",
+      "status": "new"
+    },
+    {
+      "id": 7097158111,
+      "repo_name": "NousResearch/hermes-agent",
+      "repo_stars": 274032,
+      "repo_url": "https://github.com/NousResearch/hermes-agent",
+      "issue_number": 172330,
+      "title": "[Bug]: gateway notification.clear can be dropped silently by the _status_live() gate",
+      "body": "`gateway/run_turn_progress.py:1156-1164`:\n\n```python\ndef _local_notice_clear_callback_sync(self, key, scope=None) -> None:\n    if key and self._status_live():\n        self._publish_execution(\"notification.clear\", {\"key\": str(key), ...})\n\ndef _status_live(self) -> bool:\n    return bool(self._ctx._status_adapter) and self._ctx._run_still_current()\n```\n\n- `_local_notice_callback_sync` (`notification.show`) uses the same gate.\n- If a notice clear is emitted from a background thread after the run generation moved (e.g. the credit seed / re-warm thread finishing after the next turn started) or with no status adapter, the clear is silently dropped.\n- The caller has already discarded the key from the latch before emitting (`agent/rate_limit_credits.py:186-190`), and `_emit_notice_clear` swallows exceptions without retry (`agent/status_output.py:213-222`). So the key is gone server-side and the clear never retries — the client's sticky notice is left hanging.\n\n### Suggested fix\nLet `notification.clear` go through a session-level event channel that is not gated on the current run generation (like `tui_gateway/agent_callbacks.py` emits to `sid` directly), or update the latch only after a confirmed emit and retry on the next evaluation.",
+      "html_url": "https://github.com/NousResearch/hermes-agent/issues/172330",
+      "comments_count": 0,
+      "labels": [],
+      "language": "Python",
+      "created_at": "2026-12-18T07:49:11Z",
+      "updated_at": "2026-12-18T07:49:11Z",
+      "merge_velocity_hours": 14.3,
+      "merge_verdict": "🔥 CỰC DỄ (TB 14.3h là merge)",
+      "agent_score": 75,
+      "has_code_block": 1,
+      "crawled_at": "2026-12-18T07:50:15.385965Z",
       "status": "new"
     },
     {
@@ -7052,29 +7073,6 @@
       "agent_score": 75,
       "has_code_block": 1,
       "crawled_at": "2026-11-12T15:48:32.727581Z",
-      "status": "new"
-    },
-    {
-      "id": 6353436612,
-      "repo_name": "volcengine/OpenViking",
-      "repo_stars": 42077,
-      "repo_url": "https://github.com/volcengine/OpenViking",
-      "issue_number": 7538,
-      "title": "Shared Agent Skills (viking://agent/skills) have no write authorization: any account user key can publish, replace, or delete account-wide skills",
-      "body": "### Issue Origin\n\nObserved or reproduced in a real environment\n\n### Bug Description\n\n## 中文\n\n`viking://agent/skills` 是账号级共享技能根目录，但 OpenViking 对它没有任何写权限控制。任何持有同账号有效 `user_key` 的普通用户，都可以通过 `add_skill` 指定 `target_uri=viking://agent/skills` 把 skill 发布给全账号所有用户，也可以静默替换或删除已有共享 skill。\n\nSkill 不是普通文档，而是模型会读取并执行的指令。一个普通用户可以把不成熟、错误甚至恶意的 skill 注入全账号，所有加载共享技能目录的 agent 都可能按它行动。\n\n官方文档要求模型只有用户确认账号级变更后才写入共享区，同名会被 `add_skill` 直接替换。这只是提示词层面的行为约束，不是服务端权限控制；ACL 只支持 `viking://resources`，`viking://agent/skills` 不支持 ACL。\n\n## English\n\n`viking://agent/skills` is the account-wide shared skill root, but OpenViking enforces no write authorization on it. Any ordinary user key in the account can call `add_skill` with `target_uri=viking://agent/skills` to publish a skill to every user, silently replace an existing shared skill, or delete one.\n\nSkills are instructions that agents read and may follow, not passive documents. An ordinary user can inject an immature, incorrect, or malicious skill into the entire account, and every agent that loads the shared catalog can act on it.\n\nThe documented requirement to confirm before sharing is prompt-level behavior, not an authorization control. ACL applies only to `viking://resources`, not to `viking://agent/skills`.\n\n### Steps to Reproduce\n\n中文：\n1. 使用一个普通用户 key，不需要管理员权限或特殊 ACL；\n2. 调用 `add_skill`，传入 `data` 和 `target_uri=viking://agent/skills`；\n3. skill 写入 `viking://agent/skills/<name>/`，同账号所有用户可见；\n4. 同名再次调用 `add_skill` 会直接替换，不询问；\n5. 同一用户也可以删除该共享 skill。\n\nEnglish:\n1. Use an ordinary user key with no admin role or special ACL.\n2. Call `add_skill` with `data` and `target_uri=viking://agent/skills`.\n3. The skill is created at `viking://agent/skills/<name>/` and is visible to every user in the account.\n4. Calling `add_skill` again with the same name replaces the shared skill without confirmation.\n5. The same user can delete it.\n\n### Expected Behavior\n\n中文：共享技能根目录应支持 ACL，由管理员配置哪些用户/组可写；未配置 ACL 时应默认拒绝写入，而不是让所有普通用户可写。个人技能 `viking://~/skills` 仍归所有者读写。\n\nEnglish: The shared skill root should be ACL-capable, with administrators deciding which users/groups may write. With no ACL configured, writes should fail closed rather than allowing every ordinary user. User-private `viking://~/skills` remains owner-writable.\n\n### Actual Behavior\n\n中文：任何同账号普通用户 key 都可写入、替换、删除共享 skill。尝试设置 ACL 会返回：`ACL is only supported for viking://resources`。\n\nEnglish: Any ordinary user key in the account can write, replace, or delete shared skills. Applying ACL is rejected with: `ACL is only supported for viking://resources`.\n\n### Minimal Reproducible Example\n\n```python\n\n```\n\n### Error Logs\n\n```shell\n\n```\n\n### OpenViking Version\n\n0.5.4\n\n### Python Version\n\n3.13\n\n### Operating System\n\nLinux\n\n### Model Backend\n\nNone\n\n### Additional Context\n\n建议修复：\n1. 让 `viking://agent/skills` 支持 ACL（restricted/inherit、组授权），`add_skill`/`edit`/`write`/`rm` 在服务端做 ACL 校验；\n2. 由管理员配置写权限，不硬编码“普通用户只读”；未配置 ACL 时 fail closed；\n3. 共享 skill 变更写审计日志（操作者、skill 名、旧/新版本、动作）；\n4. ACL 落地前至少对非管理员写入返回 403，或提供账号级白名单；\n5. 保留个人技能边界。\n\nEnvironment: OpenViking 0.5.4, API key auth, ordinary user key, DSH memory plugin exposing mcp__openviking__add_skill.\n\nRequest: Please confirm whether unrestricted account-wide skill writes are intentional. If yes, document it as a trust assumption and give clients a supported way to disable the write path; if not, treat it as a security fix rather than a documentation clarification.",
-      "html_url": "https://github.com/volcengine/OpenViking/issues/7538",
-      "comments_count": 0,
-      "labels": [
-        "bug"
-      ],
-      "language": "Python",
-      "created_at": "2026-11-12T15:44:42Z",
-      "updated_at": "2026-11-12T15:44:42Z",
-      "merge_velocity_hours": 1.3,
-      "merge_verdict": "🔥 CỰC DỄ (TB 1.3h là merge)",
-      "agent_score": 75,
-      "has_code_block": 1,
-      "crawled_at": "2026-11-12T15:48:32.713047Z",
       "status": "new"
     }
   ],
