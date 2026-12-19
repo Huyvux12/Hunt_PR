@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-19T04:11:27.354774+00:00",
+  "generated_at": "2026-12-19T10:29:32.274012+00:00",
   "stats": {
-    "total_issues": 2230,
-    "active_issues": 2208,
+    "total_issues": 2245,
+    "active_issues": 2223,
     "closed_issues": 22,
-    "fast_merge_count": 1178,
-    "total_repos": 410,
-    "last_crawl": "2026-12-19T04:11:27.331403Z",
+    "fast_merge_count": 1181,
+    "total_repos": 411,
+    "last_crawl": "2026-12-19T10:29:32.249041Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -1097,6 +1097,27 @@
       "agent_score": 80,
       "has_code_block": 1,
       "crawled_at": "2026-12-19T04:11:27.328333Z",
+      "status": "new"
+    },
+    {
+      "id": 7073598793,
+      "repo_name": "specular-org/Specular",
+      "repo_stars": 932,
+      "repo_url": "https://github.com/specular-org/Specular",
+      "issue_number": 319,
+      "title": "Optional backend suggestion: IronTLA (fast CPU/GPU TLA+ checker)",
+      "body": "Hi Specular team!\n\nSince Specular runs TLC repeatedly inside the agent loop and recommends 32 GB+ RAM for larger state spaces, I'd like to propose **[IronTLA](https://github.com/miolini/irontla)** as an optional, drop-in backend alongside Java TLC.\n\n- **Drop-in TLC2 CLI:** Standalone `no_std` LLVM IR binary (no JVM, no libc) with standard flags, exit codes (`0`/`11`/`12`), `sany`, `pcal`, `CommunityModules` (including `IOEnv` + `ndJsonDeserialize` for `Trace.tla`), `SYMMETRY` + `VIEW`, and liveness/fairness.\n- **CPU + GPU:** Auto-promotes to native CPU AOT (dense bitmaps, compact/128-bit dedup, automatic SSD spill) plus portable Vulkan 1.1+ / MLIR GPU compute (Metal/MoltenVK on macOS, NVIDIA/AMD/Intel/Mesa on Linux & Windows — built directly into the macOS/Windows binary with lazy `vkGetInstanceProcAddr` loading, and a 56–57 KB companion runner for static Linux binaries; strict `--gpu` exits `150` instead of silently falling back when a spec is ineligible).\n\n### Quick test on `specular-case-studies` (unmodified `MC.tla`, 4 workers, Apple M2 Pro)\n\n| Case Study | Distinct States | IronTLA (CPU 4T) | IronTLA (`--gpu`, warm) | Java TLC `v1.7.4` | Speedup vs. TLC | RAM |\n| :--- | ---: | ---: | ---: | ---: | :---: | :---: |\n| `arc-swap` | 160,809 | **0.97 s** (`79 MB`) | **0.51 s** (`131 ms` kernel, `92 MB`) | 4.95 s (`2.2 GB`) | **5.1×–9.7×** | **24–28×** less |\n| `crossbeam-deque` | 2,240,921 | **4.96 s** (`931 MB`) | — | 20.30 s (`3.1 GB`) | **4.1×** | **3.3×** less |\n| `etcd-raft` | 812,584 | **7.96 s** (`497 MB`) | — | 26.98 s (`3.0 GB`) | **3.4×** | **6.1×** less |\n| `arc-swap_2` (`SYMMETRY` + `VIEW`) | 2,017,751 | **21.03 s** (`2.0 GB`) | — | 114.91 s (`4.0 GB`) | **5.5×** | **2.0×** less |\n\n*(All rows match Java TLC's distinct-state counts exactly; `arc-swap` also runs all 7 `MC*.cfg` configs natively on Metal GPU with matching results. Verified across a 40-spec sweep of `specular-case-studies` on macOS and on Linux `arm64`/`x86_64` via QEMU + NixOS + Mesa Lavapipe.)*\n\nPrebuilt binaries (`v0.20.0`, macOS/Linux/Windows): https://github.com/miolini/irontla/releases/tag/v0.20.0\n\n```sh\n./irontla -workers 4 -config MC.cfg MC.tla          # auto CPU / AOT / GPU / RAM budget\n./irontla --no-gpu -workers 4 -config MC.cfg MC.tla # CPU only\n./irontla --gpu -config MC.cfg MC.tla               # strict GPU execution\n```\n\n*(Disclosure: I'm the maintainer of IronTLA.)* Happy to open an opt-in backend PR if this sounds useful!",
+      "html_url": "https://github.com/specular-org/Specular/issues/319",
+      "comments_count": 2,
+      "labels": [],
+      "language": "Python",
+      "created_at": "2026-12-17T08:52:28Z",
+      "updated_at": "2026-12-17T11:13:22Z",
+      "merge_velocity_hours": 6.3,
+      "merge_verdict": "🔥 CỰC DỄ (TB 6.3h là merge)",
+      "agent_score": 75,
+      "has_code_block": 1,
+      "crawled_at": "2026-12-19T10:29:32.245023Z",
       "status": "new"
     },
     {
@@ -7066,29 +7087,6 @@
       "agent_score": 75,
       "has_code_block": 1,
       "crawled_at": "2026-11-13T11:55:13.892218Z",
-      "status": "new"
-    },
-    {
-      "id": 6359589656,
-      "repo_name": "vectorize-io/hindsight",
-      "repo_stars": 60799,
-      "repo_url": "https://github.com/vectorize-io/hindsight",
-      "issue_number": 6524,
-      "title": "hermes: _managed_uvx_dir ignores HERMES_HOME, so the managed uvx is never found on Windows",
-      "body": "### Bug Description\r\n\r\n`_managed_uvx_dir()` in `hindsight-integrations/hermes/embedded.py` only looks in `Path.home() / \".hermes\" / \"tools\"` and `Path(sys.prefix).parent / \"tools\"`. On Windows neither exists. Hermes keeps its home in `%LOCALAPPDATA%\\hermes` there (`get_hermes_home()` uses `HERMES_HOME` if set, otherwise `%LOCALAPPDATA%\\hermes` on win32 and `~/.hermes` elsewhere), and its tools live in `%LOCALAPPDATA%\\hermes\\tools\\uv-*\\`. The plugin runs from a venv under `%LOCALAPPDATA%\\hermes\\installs\\<hash>\\environments\\<hash>\\venv`, so `sys.prefix.parent` is an environment folder with no `tools` directory.\r\n\r\nThe result is that the #5192 fallback finds nothing and the daemon fails with `Command not found: uvx`, even though `uvx.exe` is sitting in Hermes's own tools folder. The same hardcoded path would affect anyone running Hermes with a custom `HERMES_HOME` on Linux or macOS.\r\n\r\n### Steps to Reproduce\r\n\r\n1. Windows 11, Hermes installed with its package manager, default home (`%LOCALAPPDATA%\\hermes`), no `uvx` on PATH.\r\n2. Install the hindsight plugin, set `local_embedded` mode.\r\n3. Run any memory operation so the daemon starts.\r\n\r\nCheck from the Hermes environment:\r\n\r\n```python\r\nimport os, shutil\r\nfrom pathlib import Path\r\ntools = Path(os.environ[\"HERMES_HOME\"]) / \"tools\"\r\nprint([shutil.which(\"uvx\", path=str(p)) for p in tools.glob(\"uv-*\")])   # finds uvx.EXE\r\nprint((Path.home() / \".hermes\" / \"tools\").exists())                      # False\r\n```\r\n\r\n### Expected Behavior\r\n\r\nThe managed `uvx` is found whatever the Hermes home is. Resolving the home through `HERMES_HOME` (falling back to `~/.hermes`) would cover it. Asking Hermes's `pm.install.uv_launcher` would too, as suggested in #5580.\r\n\r\n### Actual Behavior\r\n\r\n```\r\nCommand not found: uvx\r\nFull command: uvx hindsight-api@1.2.1 --idle-timeout 300 --port 9177\r\nRuntimeError: Failed to start the Hindsight daemon for profile 'hermes'\r\n```\r\n\r\nI changed the first tuple entry to `Path(os.environ.get(\"HERMES_HOME\") or Path.home() / \".hermes\") / \"tools\"`. That alone was not enough, because with hindsight-embed 1.2.x the direct `ensure_running()` branch never calls `_managed_uvx_dir`. That is #6451. With both changes the daemon started and the first retain completed.\r\n\r\nOne more thing I hit on that first start: downloading `hindsight-api` and its dependencies (about 3.9 GB in the uv cache) took longer than the daemon manager's 180 s startup wait. Each attempt timed out and restarted the download. Running `uvx hindsight-api@1.2.1 --help` by hand to fill the cache fixed it. I can split this into its own issue if you prefer.\r\n\r\n### Version\r\n\r\nHindsight plugin 1.2.4, hindsight-embed 1.2.1, Hermes on Python 3.14.9, Windows 11.\r\n\r\n### LLM Provider\r\n\r\ngithub-copilot (not related to this bug).\r\n",
-      "html_url": "https://github.com/vectorize-io/hindsight/issues/6524",
-      "comments_count": 0,
-      "labels": [
-        "integration:hermes"
-      ],
-      "language": "Python",
-      "created_at": "2026-11-12T21:41:17Z",
-      "updated_at": "2026-11-12T21:41:34Z",
-      "merge_velocity_hours": 8.9,
-      "merge_verdict": "🔥 CỰC DỄ (TB 8.9h là merge)",
-      "agent_score": 75,
-      "has_code_block": 1,
-      "crawled_at": "2026-11-13T11:55:13.890838Z",
       "status": "new"
     }
   ],
