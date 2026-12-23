@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-23T19:48:06.365876+00:00",
+  "generated_at": "2026-12-23T23:58:38.346105+00:00",
   "stats": {
-    "total_issues": 2530,
-    "active_issues": 2508,
+    "total_issues": 2545,
+    "active_issues": 2523,
     "closed_issues": 22,
-    "fast_merge_count": 1370,
-    "total_repos": 450,
-    "last_crawl": "2026-12-23T19:48:06.341266Z",
+    "fast_merge_count": 1376,
+    "total_repos": 451,
+    "last_crawl": "2026-12-23T23:58:38.317706Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -1121,6 +1121,27 @@
       "agent_score": 80,
       "has_code_block": 1,
       "crawled_at": "2026-12-19T04:11:27.328333Z",
+      "status": "new"
+    },
+    {
+      "id": 7218095533,
+      "repo_name": "langgenius/dify",
+      "repo_stars": 163598,
+      "repo_url": "https://github.com/langgenius/dify",
+      "issue_number": 49338,
+      "title": "MCP StreamableHTTP requests hang indefinitely when SSE response stream closes before a JSON-RPC reply",
+      "body": "### Description\n\nIn `api/core/mcp/client/streamable_client.py`, `StreamableHTTPTransport._handle_sse_response` and `StreamableHTTPTransport._handle_resumption_request` iterate over `event_source.iter_sse()` until a terminal `JSONRPCResponse` or `JSONRPCError` arrives.\n\nIf the remote MCP server or an intermediate proxy closes the `text/event-stream` response cleanly (EOF) before emitting a JSON-RPC response or error (for example, an empty stream or a stream containing only `ping` / notification events), `event_source.iter_sse()` finishes normally without raising an exception. Both handlers return silently without pushing any message or error to `ctx.server_to_client_queue`.\n\nBecause `BaseSession.send_request()` loops indefinitely on `response_queue.get(timeout=...)` while the receiver loop remains alive, the caller blocks forever.\n\n### Minimal Reproduction\n\nRun an offline `streamablehttp_client` + `ClientSession` against an `httpx.MockTransport` that responds to a JSON-RPC request (`ping` / `initialize` / `tools/call`) with `200 OK`, `Content-Type: text/event-stream`, and body `\"event: ping\\n\\n\"` (EOF without a JSON-RPC reply):\n\n- `post_writer` finishes `_handle_sse_response` and returns to waiting on `client_to_server_queue`.\n- `BaseSession._receive_loop` remains alive waiting on `_read_stream`.\n- `ClientSession.send_ping()` hangs indefinitely in `BaseSession.send_request()`.\n\n### Expected Behavior\n\nWhen an active SSE response or GET resumption stream for a `JSONRPCRequest` reaches EOF without a terminal `JSONRPCResponse` or `JSONRPCError` (and the transport is not shutting down via `stop_event`), the transport should enqueue a `JSONRPCError` for that request ID so `ClientSession.send_request()` fails immediately with `MCPConnectionError`.\n",
+      "html_url": "https://github.com/langgenius/dify/issues/49338",
+      "comments_count": 2,
+      "labels": [],
+      "language": "Python",
+      "created_at": "2026-12-23T14:04:03Z",
+      "updated_at": "2026-12-23T14:15:13Z",
+      "merge_velocity_hours": 0.3,
+      "merge_verdict": "🔥 CỰC DỄ (TB 0.3h là merge)",
+      "agent_score": 75,
+      "has_code_block": 0,
+      "crawled_at": "2026-12-23T23:58:38.308278Z",
       "status": "new"
     },
     {
@@ -7051,27 +7072,6 @@
       "agent_score": 75,
       "has_code_block": 1,
       "crawled_at": "2026-11-18T17:51:10.004404Z",
-      "status": "new"
-    },
-    {
-      "id": 6461123328,
-      "repo_name": "ModelCloud/GPTQModel",
-      "repo_stars": 1293,
-      "repo_url": "https://github.com/ModelCloud/GPTQModel",
-      "issue_number": 5148,
-      "title": "[PERF] #4989 (fix of #4955) incomplete: EXL3 BF16 native path is launch-bound - ~12 eager ops per linear for the per-row pre-scale make bf16 decode 2x slower than fp16 (8.7 vs 4.4 ms/step, 96 vs 33 us per linear on sm_120)",
-      "body": "Found on `main` @ 7b8f12785, RTX 5090 (sm_120), torch 2.15 + CUDA 13.2. GPU otherwise idle.\n\n### What is wrong\n#4989 (fix of #4955) removed the host sync from the EXL3 BF16 path. Decode in BF16 (the default load dtype for Llama-3/Qwen EXL3 checkpoints) is still **2x slower than the same checkpoint in fp16**, and 2.4x slower than the dense bf16 model. The cause is now CPU launch overhead. `ExllamaV3Linear._native_bf16_input` + `_rescale_native_output` (`gptqmodel/nn_modules/exllamav3.py:411-449`) run about 10 eager tensor ops per linear per forward:\n`vector_norm(inf)`, `.float()`, `div`, `frexp`, `ones_like` x2, `ldexp`, `where`, `x / scale`, `.to(fp16)`, then `result.to(fp32)`, `* scale`, `.to(bf16)`.\n\nAt decode (M=1) each of these is a microsecond-scale kernel, but each costs a full dispatch + launch on the host. `torch.profiler` over 20 calls of one `gate_proj` (4096 -> 14336): GPU time is 46 us/call (EXL3 GEMM 30 us + elementwise ~16 us), while host time is **209 us/call**. The per-call wall clock is GPU-starved.\n\n### Numbers\nLlama-3.1-8B-Instruct truncated to 8 decoder layers, `EXL3Config(bits=4)` quantized with GPTQModel, AUTO -> `ExllamaV3Linear`. Batch 1, manual `DynamicCache` decode loop, CUDA-event medians:\n\n| | decode step bs1 | decode step bs8 | prefill 2048 | `generate()` 128 tok |\n|---|---|---|---|---|\n| dense HF bf16 | 3.60 ms | 4.10 ms | 39.3 ms | 242 tok/s |\n| EXL3 fp16 | 4.38 ms | 4.40 ms | 35.7 ms | 209 tok/s |\n| **EXL3 bf16** | **8.67 ms** | 8.55 ms | 46.4 ms | **111 tok/s** |\n\nSingle `mlp.gate_proj`, M=1, wall clock per call (200 calls, synchronized at the end): bf16 **96.2 us**, fp16 33.0 us. Wrapping the two helpers in `torch.compile` only reaches 86 us (still dispatch-bound) and is bit-identical to the current output. CUDA-event per-module times: q/o/gate/down at M=1 are 112/106/115/119 us in bf16 vs 42/42/57/59 us in fp16 (dense bf16: 23/23/80/83 us).\n\n### Repro\n```python\nm = GPTQModel.load(\"<EXL3 4-bit Llama-3.1-8B ckpt>\", backend=BACKEND.AUTO, dtype=torch.bfloat16)\nlin = m.model.model.layers[0].mlp.gate_proj            # ExllamaV3Linear\nx = torch.randn(1, 1, 4096, device=\"cuda\", dtype=torch.bfloat16)\nimport time\nwith torch.inference_mode():\n    for xx in (x, x.half()):\n        for _ in range(10): lin(xx)\n        torch.cuda.synchronize(); t = time.perf_counter()\n        for _ in range(200): lin(xx)\n        torch.cuda.synchronize(); print(xx.dtype, (time.perf_counter() - t) / 200 * 1e6, \"us\")\n# torch.bfloat16 96.2 us / torch.float16 33.0 us\n```\n\n### Suggested fix\nDo the pre-scale in one launch: a small fused CUDA/Triton op computing the row amax, the power-of-two scale and the fp16 cast, writing `x_fp16` and `scale`. Do the rescale in one more fused op, or fold it into the EXL3 GEMM epilogue (it is a per-row multiply). That brings bf16 down to two extra launches per linear instead of about 12. The math stays bit-identical: power-of-two scaling, then one rounding.\n\n### Test that should have caught it\n#4989's test asserts there is no host sync. Nothing compares bf16 vs fp16 EXL3 decode latency. An M=1 bound such as \"bf16 <= 1.3x fp16 per linear\" would catch the launch overhead.\n\n### Severity\nMedium [PERF]: the default dtype of EXL3 Llama/Qwen checkpoints decodes at half the speed of fp16.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
-      "html_url": "https://github.com/ModelCloud/GPTQModel/issues/5148",
-      "comments_count": 1,
-      "labels": [],
-      "language": "Python",
-      "created_at": "2026-11-18T06:06:02Z",
-      "updated_at": "2026-11-18T07:44:20Z",
-      "merge_velocity_hours": 0.1,
-      "merge_verdict": "🔥 CỰC DỄ (TB 0.1h là merge)",
-      "agent_score": 75,
-      "has_code_block": 1,
-      "crawled_at": "2026-11-18T08:15:44.666124Z",
       "status": "new"
     }
   ],
