@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-24T19:48:51.756023+00:00",
+  "generated_at": "2026-12-24T23:56:44.202763+00:00",
   "stats": {
-    "total_issues": 2595,
-    "active_issues": 2573,
+    "total_issues": 2604,
+    "active_issues": 2582,
     "closed_issues": 22,
     "fast_merge_count": 1414,
     "total_repos": 455,
-    "last_crawl": "2026-12-24T19:48:51.736933Z",
+    "last_crawl": "2026-12-24T23:56:44.179501Z",
     "total_translation_projects": 10
   },
   "top_10": [
