@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-24T23:56:44.202763+00:00",
+  "generated_at": "2026-12-25T05:15:44.378346+00:00",
   "stats": {
-    "total_issues": 2604,
-    "active_issues": 2582,
+    "total_issues": 2616,
+    "active_issues": 2594,
     "closed_issues": 22,
-    "fast_merge_count": 1414,
-    "total_repos": 455,
-    "last_crawl": "2026-12-24T23:56:44.179501Z",
+    "fast_merge_count": 1421,
+    "total_repos": 456,
+    "last_crawl": "2026-12-25T05:15:44.357441Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -1151,6 +1151,27 @@
       "agent_score": 80,
       "has_code_block": 1,
       "crawled_at": "2026-12-19T04:11:27.328333Z",
+      "status": "new"
+    },
+    {
+      "id": 7245573742,
+      "repo_name": "langbot-app/LangBot",
+      "repo_stars": 26960,
+      "repo_url": "https://github.com/langbot-app/LangBot",
+      "issue_number": 3900,
+      "title": "[Bug]: Slack bot does not answer when it is mentioned in a channel",
+      "body": "### Runtime environment\n\nv4.12.4 (master `8511aa772`), Windows 11, Python 3.12, run from source\n\n### Deployment version\n\nCommunity Edition\n\n### Exception\n\nA new bot on the `slack-omni` adapter doesn't answer when it's mentioned in a channel. The route trace says `Platform event message.received ignored: no event route matched`.\n\n`SlackMessageConverter` turns every channel mention into `At(target='SlackBot')`. That is the fixed `bot_account_id` of the legacy adapter. `slack-omni` sets `bot_account_id` to the bot's user ID from `auth.test`, so the two never match, and both of these fail:\n\n- the `is_at_bot` filter of the group route that a new bot gets (since #2728)\n- the `at` rule of the default message policy\n\n`@bot /help` isn't recognized as a command either, because the text still starts with `<@U…>`.\n\nExpected: the bot answers the mention.\nActual: the message is ignored.\n\n### Reproduction steps\n\nI don't have a Slack workspace connected, so this sends the payload from the [`app_mention` docs](https://docs.slack.dev/reference/events/app_mention) through the adapter. Run it in the repository root with `PYTHONPATH=.`:\n\n```python\nimport asyncio\n\nfrom langbot.pkg.platform.adapters.slack.adapter import SlackAdapter\nfrom langbot.pkg.platform.botmgr import RuntimeBot\nfrom langbot_plugin.api.entities.builtin.platform import events\nfrom tests.unit_tests.platform.test_slack_eba_adapter import DummyLogger\n\nmention = {\n    'type': 'app_mention',\n    'user': 'U061F7AUR',\n    'text': '<@U0LAN0Z89> is it everything a river should be?',\n    'ts': '1515449522.000016',\n    'channel': 'C123ABC456',\n    'event_ts': '1515449522000016',\n}\n\n\nasync def main():\n    adapter = SlackAdapter({'bot_token': 'test', 'signing_secret': 'test'}, DummyLogger())\n    # run_async() sets both to the user ID that auth.test returns.\n    adapter.bot_account_id = adapter.bot.bot_user_id = 'U0LAN0Z89'\n\n    async def received(event, _adapter):\n        print([part for part in event.message_chain if part.type != 'Source'])\n        # The filter of the default group route\n        filters = [{'field': 'is_at_bot', 'operator': 'eq', 'value': True}]\n        print('is_at_bot:', RuntimeBot._match_event_filters(event, filters, adapter.bot_account_id))\n\n    adapter.register_listener(events.MessageReceivedEvent, received)\n    await adapter.bot.handle_payload({'event': mention})\n\n\nasyncio.run(main())\n```\n\nOutput:\n\n```\n[At(type='At', target='SlackBot', display=''), Plain('<@U0LAN0Z89> is it everything a river should be?')]\nis_at_bot: False\n```\n\n### Enabled plugins\n\nNone\n",
+      "html_url": "https://github.com/langbot-app/LangBot/issues/3900",
+      "comments_count": 0,
+      "labels": [],
+      "language": "Python",
+      "created_at": "2026-12-24T12:13:33Z",
+      "updated_at": "2026-12-24T12:13:33Z",
+      "merge_velocity_hours": 8.9,
+      "merge_verdict": "🔥 CỰC DỄ (TB 8.9h là merge)",
+      "agent_score": 75,
+      "has_code_block": 1,
+      "crawled_at": "2026-12-25T05:15:44.349716Z",
       "status": "new"
     },
     {
@@ -7089,27 +7110,6 @@
       "agent_score": 75,
       "has_code_block": 1,
       "crawled_at": "2026-11-20T22:33:43.205443Z",
-      "status": "new"
-    },
-    {
-      "id": 6520584218,
-      "repo_name": "BasedHardware/omi",
-      "repo_stars": 13997,
-      "repo_url": "https://github.com/BasedHardware/omi",
-      "issue_number": 25905,
-      "title": "[loop-c] main CI red: gha-FAIL: backend unit shards result was 'failure'",
-      "body": "loop-c-tracking: gha-FAIL: backend unit shards result was 'failure'\n\nAuto-filed by Loop C (main-CI watcher on omi-mac-mini). \nFirst seen red: 2026-11-20 21:15Z; latest failing SHA: `9bf1acd040`; distinct red SHAs: 2.\n\n**Failing checks:** Backend unit suite\n**Evidence:**\n```\n2026-11-20T21:55:34.5943235Z FAIL: backend unit shards result was 'failure'\n```\n\nThis issue closes automatically when the signature goes green on main.",
-      "html_url": "https://github.com/BasedHardware/omi/issues/25905",
-      "comments_count": 0,
-      "labels": [],
-      "language": "Python",
-      "created_at": "2026-11-20T22:15:31Z",
-      "updated_at": "2026-11-20T22:15:31Z",
-      "merge_velocity_hours": 10.1,
-      "merge_verdict": "🔥 CỰC DỄ (TB 10.1h là merge)",
-      "agent_score": 75,
-      "has_code_block": 1,
-      "crawled_at": "2026-11-20T22:33:43.204401Z",
       "status": "new"
     }
   ],
