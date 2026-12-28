@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-28T00:40:34.263383+00:00",
+  "generated_at": "2026-12-28T07:47:53.275663+00:00",
   "stats": {
-    "total_issues": 2815,
-    "active_issues": 2791,
+    "total_issues": 2836,
+    "active_issues": 2812,
     "closed_issues": 24,
-    "fast_merge_count": 1565,
-    "total_repos": 482,
-    "last_crawl": "2026-12-28T00:40:34.241016Z",
+    "fast_merge_count": 1576,
+    "total_repos": 486,
+    "last_crawl": "2026-12-28T07:47:53.246164Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -1561,6 +1561,98 @@
       "agent_score": 80,
       "has_code_block": 1,
       "crawled_at": "2026-12-19T04:11:27.328333Z",
+      "status": "new"
+    },
+    {
+      "id": 7321874198,
+      "repo_name": "oxsecurity/megalinter",
+      "repo_stars": 2686,
+      "repo_url": "https://github.com/oxsecurity/megalinter",
+      "issue_number": 10232,
+      "title": "osv-scanner shows a warning and an ERROR line when a repository has no lock file, with SARIF_REPORTER",
+      "body": "**Describe the bug**\n\nWith `SARIF_REPORTER: true`, a repository without any lock file gets a ⚠️ and **1 warning** from `REPOSITORY_OSV_SCANNER`, and an `ERROR` in the job log. Yet MegaLinter says on the same linter that it treats this case as a success.\n\n```text\n⚠️ Linted [REPOSITORY] files with [osv-scanner]: Found 0 non blocking error(s) and 1 non blocking warning(s) - (0.13s)\n[osv-scanner] No package sources found (exit 128) — treating as success (nothing to scan)\n[REPOSITORY_OSV_SCANNER_ERROR_NO_PACKAGE_SOURCES] osv-scanner found no lockfiles, manifests, or SBOMs to scan in the repository.\n  - If this is expected for some sub-projects, disable osv-scanner for the affected paths or mark it non-blocking via `DISABLE_ERRORS_LINTERS`.\n```\n\nAnd before the results:\n\n```text\n[Sarif] ERROR: there is no SARIF output file found, and stdout doesn't contain SARIF\n[Sarif] stdout: Scanning dir .\n...\nError while getting total warnings from SARIF output.\n```\n\nThe user, or the coding agent that reads the log, looks for a problem that does not exist.\n\n**To Reproduce**\n\n1. A repository with a few source files, and no lock file, manifest with dependencies or SBOM\n2. `SARIF_REPORTER: true` in `.mega-linter.yml`\n3. Run MegaLinter\n\nExample: https://github.com/nvuillam/megalinter-training-cli/actions/runs/52209058190\n\n**Expected behavior**\n\n✅ for osv-scanner, no warning, no `ERROR` in the log, and the notice \"nothing to scan\". This is what #7917 asked for.\n\n**Cause**\n\n`OsvScannerLinter.execute_lint_command` turns the exit code 128 into 0 after `super().execute_lint_command` has finished, so:\n\n- `apply_common_linter_errors` has already added the \"known error\" message, as the code was still 128\n- osv-scanner writes no SARIF in this case. The generic code logs an `ERROR`, then `get_sarif_result_count` can not read the output and returns 1, counted as a warning\n\nWriting an empty SARIF result for this case, before both steps, would solve the three symptoms.\n\n**Versions**\n\nMegaLinter beta (`c90bebc6a4`), osv-scanner 2.3.8, `javascript` flavor, GitHub Actions.\n",
+      "html_url": "https://github.com/oxsecurity/megalinter/issues/10232",
+      "comments_count": 0,
+      "labels": [
+        "bug"
+      ],
+      "language": "Python",
+      "created_at": "2026-12-28T02:25:35Z",
+      "updated_at": "2026-12-28T06:18:39Z",
+      "merge_velocity_hours": 1.5,
+      "merge_verdict": "🔥 CỰC DỄ (TB 1.5h là merge)",
+      "agent_score": 75,
+      "has_code_block": 1,
+      "crawled_at": "2026-12-28T07:47:53.222706Z",
+      "status": "new"
+    },
+    {
+      "id": 7322151645,
+      "repo_name": "oxsecurity/megalinter",
+      "repo_stars": 2686,
+      "repo_url": "https://github.com/oxsecurity/megalinter",
+      "issue_number": 10233,
+      "title": "Native mode: a plugin stays installed for every repository of the machine after the run that loaded it",
+      "body": "**Describe the bug**\n\nIn native mode, a plugin loaded by one run stays in the MegaLinter installation of the user. The next runs of **every repository of the machine** see it as if it was part of MegaLinter, whether these repositories declare `PLUGINS`, are approved, or not.\n\n`load_plugin` (`megalinter/plugin_factory.py`) writes the downloaded descriptor in `utils.get_descriptor_dir()`. In a Docker container, it disappears with the container. In native mode, this folder is the installed package, shared and kept:\n\n```text\n~/.megalinter/core/<version>/venv/Lib/site-packages/megalinter/descriptors/hackathon.megalinter-descriptor.yml\n```\n\nConsequences:\n\n- `--trust-repo-commands` is documented as valid for one run, but its plugin outlives this run, and `--revoke-repo` does not remove it\n- `--check-plugin` says that the file name and the linter key of a plugin are already taken, for its own author, because of the copy of an earlier run. A coding agent lost time on this while it wrote a plugin\n- A plugin whose file has the name of a built-in descriptor, such as `python.megalinter-descriptor.yml`, replaces the built-in one for all the repositories, until the next update of MegaLinter\n- A plugin removed from the configuration, or renamed, stays known\n\n**To Reproduce**\n\n1. In a repository A with `NATIVE_LINTERS` and a plugin in `PLUGINS`, run `npx mega-linter-runner@beta --native --trust-repo-commands`\n2. In any other folder, list the descriptors of the installed core:\n\n```shell\n~/.megalinter/core/<version>/venv/bin/python -c \"\nfrom megalinter import linter_factory\nprint([f for f in linter_factory.list_descriptor_files() if '<plugin>' in f])\"\n```\n\nThe descriptor of the plugin of A is in the list.\n\n**Expected behavior**\n\nThe plugins of a run are known by this run only. For example, write them in a temporary folder or in the report folder, and let the listing of the descriptors read the built-in folder plus the plugins of the current run. A plugin can not replace a built-in descriptor. The copies left by the current versions are ignored or removed.\n\n**Versions**\n\n`mega-linter-runner@beta` and MegaLinter beta, native mode, core `10.2.0.post0.dev20261227214512` (`c90bebc6a4`). Seen on Windows, the code is the same on Linux and macOS.\n",
+      "html_url": "https://github.com/oxsecurity/megalinter/issues/10233",
+      "comments_count": 0,
+      "labels": [
+        "bug"
+      ],
+      "language": "Python",
+      "created_at": "2026-12-28T02:45:03Z",
+      "updated_at": "2026-12-28T06:23:20Z",
+      "merge_velocity_hours": 1.5,
+      "merge_verdict": "🔥 CỰC DỄ (TB 1.5h là merge)",
+      "agent_score": 75,
+      "has_code_block": 1,
+      "crawled_at": "2026-12-28T07:47:53.221293Z",
+      "status": "new"
+    },
+    {
+      "id": 7323018628,
+      "repo_name": "oxsecurity/megalinter",
+      "repo_stars": 2686,
+      "repo_url": "https://github.com/oxsecurity/megalinter",
+      "issue_number": 10234,
+      "title": "Custom flavor: action.yml keeps the capital letters of the repository, which Docker refuses in an image name",
+      "body": "**Describe the bug**\n\nThe custom flavor generator writes the owner and repository name **with their capital letters** in the image of `action.yml`. Docker refuses capital letters in an image name, so the action of the flavor can not start.\n\n#7325 solved it for the build workflow, and the generated `README.md` uses lower case. Only `action.yml` keeps the capital letters.\n\n**To Reproduce**\n\n1. In a repository such as `MyOrg/megalinter-custom-flavor-Demo`, run `npx mega-linter-runner@beta --custom-flavor-setup`\n2. Read `action.yml`:\n\n```yaml\nimage: \"docker://ghcr.io/MyOrg/megalinter-custom-flavor-Demo/megalinter-custom-flavor:latest\"\n```\n\n**Expected behavior**\n\n```yaml\nimage: \"docker://ghcr.io/myorg/megalinter-custom-flavor-demo/megalinter-custom-flavor:latest\"\n```\n\n**Cause**\n\n`customFlavorDockerImageVersion` in `mega-linter-runner/generators/mega-linter-custom-flavor/index.js` uses `this.customFlavorRepo` without `toLowerCase()`.\n\n**Versions**\n\n`mega-linter-runner@beta`. Found by reading the generated files and the generator, for users whose GitHub owner or repository has capital letters.\n",
+      "html_url": "https://github.com/oxsecurity/megalinter/issues/10234",
+      "comments_count": 1,
+      "labels": [
+        "bug"
+      ],
+      "language": "Python",
+      "created_at": "2026-12-28T03:46:16Z",
+      "updated_at": "2026-12-28T05:36:29Z",
+      "merge_velocity_hours": 1.5,
+      "merge_verdict": "🔥 CỰC DỄ (TB 1.5h là merge)",
+      "agent_score": 75,
+      "has_code_block": 1,
+      "crawled_at": "2026-12-28T07:47:53.220343Z",
+      "status": "new"
+    },
+    {
+      "id": 7324808644,
+      "repo_name": "oxsecurity/megalinter",
+      "repo_stars": 2686,
+      "repo_url": "https://github.com/oxsecurity/megalinter",
+      "issue_number": 10237,
+      "title": "FILTER_REGEX_EXCLUDE is recommended by the fix guides, and silently ignored, for linters running in project mode",
+      "body": "**Describe the bug**\n\n`<LINTER_KEY>_FILTER_REGEX_EXCLUDE` has no effect on a linter that runs in `project` mode. The documentation pages say it, but:\n\n- the **fix guides of the agent skills recommend it** for every linter, project ones included. Example, [`repository_devskim.md`](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/repository_devskim.md):\n\n  ```text\n  - `REPOSITORY_DEVSKIM_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter\n  ```\n\n- the **run says nothing** when the variable is set and ignored. The linter reports the same errors as before\n\nA coding agent followed the guide for a false positive of DevSkim in one file. It pushed the setting, waited for CI, got the same 8 errors, then found by itself that the setting had no effect. A person can think that the regex is wrong, and try others.\n\n**To Reproduce**\n\n1. In `.mega-linter.yml`:\n\n   ```yaml\n   REPOSITORY_DEVSKIM_FILTER_REGEX_EXCLUDE: '(^|/)skills-lock\\.json$'\n   ```\n\n2. Run MegaLinter on a repository where DevSkim reports `skills-lock.json`\n3. The errors are still there, and no line of the log is about the filter\n\n**Expected behavior**\n\n- The generated part of the guides lists `_FILTER_REGEX_INCLUDE` / `_FILTER_REGEX_EXCLUDE` only when the linter does not run in `project` mode by default. Otherwise it points to the configuration of the linter (for DevSkim, `Globs` in `.devskim.json`) and to `ADDITIONAL_EXCLUDED_DIRECTORIES`\n- `megalinter-fix` says the same where it proposes `<KEY>_FILTER_REGEX_EXCLUDE` as the narrowest exception\n- At runtime, a warning such as: `REPOSITORY_DEVSKIM_FILTER_REGEX_EXCLUDE is ignored: devskim runs in project mode. Exclude files in its own configuration`\n\n**Where**\n\n`.automation/build.py`, in the function that writes `generated-descriptor-info` of `skills/megalinter-fix/linters/*.md`.\n\n**Versions**\n\nMegaLinter beta (`c90bebc6a4`), agent skills of `main`, GitHub Actions.\n",
+      "html_url": "https://github.com/oxsecurity/megalinter/issues/10237",
+      "comments_count": 0,
+      "labels": [
+        "bug"
+      ],
+      "language": "Python",
+      "created_at": "2026-12-28T05:49:33Z",
+      "updated_at": "2026-12-28T06:24:25Z",
+      "merge_velocity_hours": 1.5,
+      "merge_verdict": "🔥 CỰC DỄ (TB 1.5h là merge)",
+      "agent_score": 75,
+      "has_code_block": 1,
+      "crawled_at": "2026-12-28T07:47:53.213966Z",
       "status": "new"
     },
     {
@@ -7167,100 +7259,6 @@
       "agent_score": 75,
       "has_code_block": 1,
       "crawled_at": "2026-11-26T18:10:41.646231Z",
-      "status": "new"
-    },
-    {
-      "id": 6612398348,
-      "repo_name": "pierridotite/mobile-agent-testers",
-      "repo_stars": 2386,
-      "repo_url": "https://github.com/pierridotite/mobile-agent-testers",
-      "issue_number": 12,
-      "title": "Post the run summary to Slack or Discord",
-      "body": "After `scripts/collect.sh` decrypts a run, [scripts/summarize.py](https://github.com/pierridotite/mobile-agent-testers/blob/main/scripts/summarize.py) writes `SUMMARY.md` on your machine. An opt-in flag could post a short version to a Slack or Discord webhook: how many distinct bugs, the top ones, which personas hit them.\n\nIt must stay on your machine and be opt-in: the results are private, so nothing is posted from the workflow and nothing goes to a log. The webhook URL comes from an environment variable, never from the repo.\n\nTest it offline with a stand-in for the webhook (a local function or a mocked request), like the other tests do.\n\nWhere it starts: [CONTRIBUTING.md, Findings to issues](https://github.com/pierridotite/mobile-agent-testers/blob/main/CONTRIBUTING.md#findings-to-issues).",
-      "html_url": "https://github.com/pierridotite/mobile-agent-testers/issues/12",
-      "comments_count": 1,
-      "labels": [
-        "enhancement",
-        "good first issue"
-      ],
-      "language": "Python",
-      "created_at": "2026-11-25T19:47:00Z",
-      "updated_at": "2026-11-26T03:07:46Z",
-      "merge_velocity_hours": 3.6,
-      "merge_verdict": "🔥 CỰC DỄ (TB 3.6h là merge)",
-      "agent_score": 75,
-      "has_code_block": 0,
-      "crawled_at": "2026-11-26T07:10:09.446101Z",
-      "status": "new"
-    },
-    {
-      "id": 6612412234,
-      "repo_name": "pierridotite/mobile-agent-testers",
-      "repo_stars": 2386,
-      "repo_url": "https://github.com/pierridotite/mobile-agent-testers",
-      "issue_number": 13,
-      "title": "Turn findings into draft GitHub issues",
-      "body": "One distinct bug in `SUMMARY.md` should be one issue in your app's repo, ready to triage: what happens, the personas and phones that hit it, their screenshots.\n\nAn opt-in step after [scripts/summarize.py](https://github.com/pierridotite/mobile-agent-testers/blob/main/scripts/summarize.py) could print the issues first (dry run by default), then open them with `gh issue create` on confirmation. It runs on your machine, after decryption, never in the workflow.\n\nTest it offline with a stand-in `gh` on `PATH`, like [tests/test_build_args.py](https://github.com/pierridotite/mobile-agent-testers/blob/main/tests/test_build_args.py) does for `flutter`.\n\nWhere it starts: [CONTRIBUTING.md, Findings to issues](https://github.com/pierridotite/mobile-agent-testers/blob/main/CONTRIBUTING.md#findings-to-issues).",
-      "html_url": "https://github.com/pierridotite/mobile-agent-testers/issues/13",
-      "comments_count": 1,
-      "labels": [
-        "enhancement",
-        "help wanted"
-      ],
-      "language": "Python",
-      "created_at": "2026-11-25T19:47:48Z",
-      "updated_at": "2026-11-26T06:28:22Z",
-      "merge_velocity_hours": 3.6,
-      "merge_verdict": "🔥 CỰC DỄ (TB 3.6h là merge)",
-      "agent_score": 75,
-      "has_code_block": 0,
-      "crawled_at": "2026-11-26T07:10:09.444763Z",
-      "status": "new"
-    },
-    {
-      "id": 6612427710,
-      "repo_name": "pierridotite/mobile-agent-testers",
-      "repo_stars": 2623,
-      "repo_url": "https://github.com/pierridotite/mobile-agent-testers",
-      "issue_number": 14,
-      "title": "Run the testers with another agent CLI (OpenCode, Codex CLI, Gemini CLI, Goose)",
-      "body": "The agent is one command per platform: the `claude -p` call in the two `run_agent.sh` scripts. The tools are plain scripts and the mission is a Markdown brief, so another CLI should fit.\n\nA good shape: an `agent` input in the workflow (default Claude Code) and one sourced script that builds the command for each CLI. The CLI must run shell commands headless, limited to the brief's tools, read the screenshots, write two files under `results/<persona>/`, and stop on its own. [scripts/agent_status.py](https://github.com/pierridotite/mobile-agent-testers/blob/main/scripts/agent_status.py) needs to read its output to say how the run ended.\n\nOne CLI per PR is perfect. Say which one you take.\n\nWhere it starts: [CONTRIBUTING.md, Other agent CLIs](https://github.com/pierridotite/mobile-agent-testers/blob/main/CONTRIBUTING.md#other-agent-clis-opencode-codex-cli-gemini-cli-goose).",
-      "html_url": "https://github.com/pierridotite/mobile-agent-testers/issues/14",
-      "comments_count": 1,
-      "labels": [
-        "help wanted"
-      ],
-      "language": "Python",
-      "created_at": "2026-11-25T19:48:41Z",
-      "updated_at": "2026-11-25T21:28:18Z",
-      "merge_velocity_hours": 2.2,
-      "merge_verdict": "🔥 CỰC DỄ (TB 2.2h là merge)",
-      "agent_score": 75,
-      "has_code_block": 0,
-      "crawled_at": "2026-11-26T07:10:09.443660Z",
-      "status": "new"
-    },
-    {
-      "id": 6612449898,
-      "repo_name": "pierridotite/mobile-agent-testers",
-      "repo_stars": 2623,
-      "repo_url": "https://github.com/pierridotite/mobile-agent-testers",
-      "issue_number": 16,
-      "title": "Physical Android phones on a self-hosted runner",
-      "body": "Today the Android job assumes an emulator: it changes the language with `adb root`, which retail phones refuse, and the workflow starts the emulator itself. A `device: physical` option would skip both and use the phone that `adb devices` lists, on a self-hosted runner with a phone over USB.\n\nIf you have a spare phone and a machine to run it, this one is for you. A link to a run on your runner in the PR helps a lot.\n\nWhere it starts: [CONTRIBUTING.md, Physical Android phones](https://github.com/pierridotite/mobile-agent-testers/blob/main/CONTRIBUTING.md#physical-android-phones).",
-      "html_url": "https://github.com/pierridotite/mobile-agent-testers/issues/16",
-      "comments_count": 0,
-      "labels": [
-        "help wanted"
-      ],
-      "language": "Python",
-      "created_at": "2026-11-25T19:49:55Z",
-      "updated_at": "2026-11-25T19:49:55Z",
-      "merge_velocity_hours": 2.2,
-      "merge_verdict": "🔥 CỰC DỄ (TB 2.2h là merge)",
-      "agent_score": 75,
-      "has_code_block": 0,
-      "crawled_at": "2026-11-26T07:10:09.442547Z",
       "status": "new"
     }
   ],
