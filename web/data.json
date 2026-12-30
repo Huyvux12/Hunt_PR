@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-30T00:10:10.018104+00:00",
+  "generated_at": "2026-12-30T07:40:06.938978+00:00",
   "stats": {
-    "total_issues": 2923,
-    "active_issues": 2899,
+    "total_issues": 2941,
+    "active_issues": 2917,
     "closed_issues": 24,
-    "fast_merge_count": 1631,
-    "total_repos": 497,
-    "last_crawl": "2026-12-30T00:10:09.996685Z",
+    "fast_merge_count": 1634,
+    "total_repos": 499,
+    "last_crawl": "2026-12-30T07:40:06.908106Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -1630,6 +1630,29 @@
       "agent_score": 80,
       "has_code_block": 1,
       "crawled_at": "2026-12-19T04:11:27.328333Z",
+      "status": "new"
+    },
+    {
+      "id": 7378284648,
+      "repo_name": "ModelCloud/GPTQModel",
+      "repo_stars": 1328,
+      "repo_url": "https://github.com/ModelCloud/GPTQModel",
+      "issue_number": 11692,
+      "title": "[BUG][P3] FEED FP64 router weights raise TypeError in ordered_float_key",
+      "body": "## Summary\n\nFEED's deterministic top-k path calls `deterministic_topk`, which relies on `ordered_float_key`. `ordered_float_key` rejects tensors wider than 32-bit floats. A FP64 router weight or router logits therefore raise `TypeError` in `iter_feed_chunks` instead of returning a stable selection.\n\n## Where\n\n- `gptqmodel/quantization/feed.py:179-249` (`iter_feed_chunks`, calls `deterministic_topk`)\n- `gptqmodel/utils/deterministic_order.py:26-43`, `63-110` (`ordered_float_key`, `deterministic_topk`)\n\n## Reproduction\n\nAll six GPUs, three experts, weights `[[1,0],[1,0],[0,1]]`, identity normalization, `top_k=1`, `chunk_rows=8`:\n\n```python\nrouter = torch.nn.Linear(2, 3, bias=False, device=\"cuda\", dtype=torch.float64)\nrouter.top_k = 1\nlist(iter_feed_chunks(router, torch.nn.Identity(), torch.float64, 8))\n```\n\nObserved: `TypeError: ordered_float_key expects a float tensor of at most 32 bits, got torch.float64`. The same FP32 input succeeds and returns selected experts `[0,0,2,2]`.\n\n## Expected\n\nIf FP64 router weights are accepted, ranking should use a stable descending sort (or an exact FP64 key path) with lower expert index winning ties. If FP64 is not supported, FEED should reject it explicitly at its public entry point with a documented dtype contract rather than failing inside a helper.\n\n## Proposed fix\n\nAdd a FP64 stable-sort path in `deterministic_topk` (or `ordered_float_key`) that preserves tie order, and add adjacent-value/equal-tie tests. If unsupported, validate router/activation dtypes in `iter_feed_chunks` before calling `deterministic_topk`. This is confirmed at the helper/iterator level; a default whole-model FP64 FEED path was not proven.\n",
+      "html_url": "https://github.com/ModelCloud/GPTQModel/issues/11692",
+      "comments_count": 0,
+      "labels": [
+        "bug"
+      ],
+      "language": "Python",
+      "created_at": "2026-12-30T06:03:02Z",
+      "updated_at": "2026-12-30T06:03:02Z",
+      "merge_velocity_hours": 0.5,
+      "merge_verdict": "🔥 CỰC DỄ (TB 0.5h là merge)",
+      "agent_score": 75,
+      "has_code_block": 1,
+      "crawled_at": "2026-12-30T07:40:06.882144Z",
       "status": "new"
     },
     {
@@ -7239,29 +7262,6 @@
       "agent_score": 75,
       "has_code_block": 1,
       "crawled_at": "2026-11-30T01:09:05.586704Z",
-      "status": "new"
-    },
-    {
-      "id": 6684842444,
-      "repo_name": "ffroliva/gflow-cli",
-      "repo_stars": 1211,
-      "repo_url": "https://github.com/ffroliva/gflow-cli",
-      "issue_number": 1604,
-      "title": "Agent guidance: a once-per-session overview plus a docs pointer on every error (CLI and MCP)",
-      "body": "## Problem\n\nAn agent driving gflow through the CLI or MCP learns how gflow works only from tool descriptions and error payloads. Errors carry `remediation_hint`, `next_action` and `retryable`, but no pointer to the documentation that explains the failure, and the MCP server sends no `instructions` at initialization. An agent that hits an unfamiliar error has no direct route to the relevant documentation, so it guesses or retries.\n\n## Proposal\n\nTwo layers, chosen for token efficiency:\n\n1. **One overview, loaded once per session.** A compact brief (target about 5k tokens) of how gflow works: the command surface, frame and reference rules, credits and quotas, and what each exit code family asks the caller to do.\n   - MCP: sent as the server's `instructions` at initialization. Clients keep it in the system prompt for the whole session, where prompt caching makes repeat turns cheap.\n   - CLI: `gflow docs` with no topic, or the `gflow-cli` skill.\n2. **One topic, on error.** Each RFC 9457 error carries a `docs` member naming the topic that explains it, as `gflow docs <topic>` for the CLI and `gflow://docs/<topic>` for MCP. The detail is read only when that error happens.\n\nSupporting work: the resources provider over `gflow_cli.docs_catalog` already planned in #861, so every topic is readable over MCP.\n\n## Why not load all documentation\n\nMeasured on the current tree, the bundled catalogue holds 178 topics and about 500k tokens (`USAGE` alone is about 49k). Loading it, even once, would exceed many context windows. Existing candidates for the overview: `llms.txt` (about 4.4k tokens), `skills/gflow-cli/SKILL.md` (about 7.4k), `gflow://docs/mcp-guide` (about 2.5k).\n\n## Prior art\n\n- `rustc --explain E0308` links a compiler error code to its long-form explanation.\n- Stripe API errors carry a `doc_url`.\n- RFC 9457 intends the problem `type` URI to resolve to human-readable documentation; whether gflow's `https://gflow-cli.dev/errors/...` URIs resolve should be checked as part of this work.\n- Several MCP servers (Cloudflare, Supabase) expose documentation search to agents.\n\n## Next step\n\n`/gflow:predict` on the proposal before any code, since it touches the error envelope (a public contract) and the MCP initialization.\n",
-      "html_url": "https://github.com/ffroliva/gflow-cli/issues/1604",
-      "comments_count": 0,
-      "labels": [
-        "enhancement"
-      ],
-      "language": "Python",
-      "created_at": "2026-11-29T22:11:28Z",
-      "updated_at": "2026-11-29T22:11:28Z",
-      "merge_velocity_hours": 0.6,
-      "merge_verdict": "🔥 CỰC DỄ (TB 0.6h là merge)",
-      "agent_score": 75,
-      "has_code_block": 0,
-      "crawled_at": "2026-11-30T01:09:05.582105Z",
       "status": "new"
     }
   ],
