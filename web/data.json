@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-30T21:51:15.940976+00:00",
+  "generated_at": "2026-12-31T02:13:41.289574+00:00",
   "stats": {
-    "total_issues": 2975,
-    "active_issues": 2951,
+    "total_issues": 2991,
+    "active_issues": 2967,
     "closed_issues": 24,
-    "fast_merge_count": 1661,
-    "total_repos": 500,
-    "last_crawl": "2026-12-30T21:51:15.913163Z",
+    "fast_merge_count": 1664,
+    "total_repos": 504,
+    "last_crawl": "2026-12-31T02:13:41.262475Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -1734,7 +1734,7 @@
     {
       "id": 7378283589,
       "repo_name": "ModelCloud/GPTQModel",
-      "repo_stars": 1328,
+      "repo_stars": 1327,
       "repo_url": "https://github.com/ModelCloud/GPTQModel",
       "issue_number": 11690,
       "title": "[BUG] AQLM codec bits validation truncates floating-point widths before checking",
@@ -1747,8 +1747,8 @@
       "language": "Python",
       "created_at": "2026-12-30T06:02:58Z",
       "updated_at": "2026-12-30T08:25:21Z",
-      "merge_velocity_hours": 0.4,
-      "merge_verdict": "🔥 CỰC DỄ (TB 0.4h là merge)",
+      "merge_velocity_hours": 1.1,
+      "merge_verdict": "🔥 CỰC DỄ (TB 1.1h là merge)",
       "agent_score": 75,
       "has_code_block": 1,
       "crawled_at": "2026-12-30T15:50:03.675521Z",
