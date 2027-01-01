@@ -1,12 +1,12 @@
 {
-  "generated_at": "2027-01-01T00:02:00.363044+00:00",
+  "generated_at": "2027-01-01T07:54:35.117864+00:00",
   "stats": {
-    "total_issues": 3036,
-    "active_issues": 3012,
+    "total_issues": 3054,
+    "active_issues": 3030,
     "closed_issues": 24,
-    "fast_merge_count": 1701,
-    "total_repos": 509,
-    "last_crawl": "2027-01-01T00:02:00.341603Z",
+    "fast_merge_count": 1704,
+    "total_repos": 510,
+    "last_crawl": "2027-01-01T07:54:35.098240Z",
     "total_translation_projects": 10
   },
   "top_10": [
@@ -1657,6 +1657,31 @@
       "agent_score": 80,
       "has_code_block": 1,
       "crawled_at": "2026-12-19T04:11:27.328333Z",
+      "status": "new"
+    },
+    {
+      "id": 7425729612,
+      "repo_name": "BitterSecurity/Decepticon",
+      "repo_stars": 33388,
+      "repo_url": "https://github.com/BitterSecurity/Decepticon",
+      "issue_number": 2302,
+      "title": "Custom OpenAI default model gpt-4o-mini shuts down 2027-01-14 — migrate default before then",
+      "body": "## Source\nExternal report received 2027-01-01 (email) pointing out that custom OpenAI setups still default to `gpt-4o-mini`, which OpenAI shuts down on 2027-01-14. Verified against OpenAI's deprecations page: https://developers.openai.com/api/docs/deprecations — `gpt-4o-mini` / `gpt-4o-mini-2024-07-18` shut down Jan 14, 2027, recommended replacement `gpt-6-luna`. The same date also applies to `gpt-4o`, `gpt-4.1`, and `gpt-4.1-mini`.\n\n## Verified in code (main)\n- `packages/decepticon-core/decepticon_core/types/llm.py`: `_CUSTOM_OPENAI_DEFAULT_MODEL = \"gpt-4o-mini\"`\n- `config/litellm_dynamic_config.py`: `_CUSTOM_OPENAI_DEFAULT_MODEL = \"gpt-4o-mini\"`\n\nDedup: `search_issues` for `gpt-4o-mini` returned no existing issue/PR.\n\n## Caveat to check\nA custom OpenAI-compatible endpoint is not necessarily OpenAI's own API — some gateways/resellers keep serving `gpt-4o-mini` past Jan 14. So the fix is not a blind rename: decide what the default should be when the user supplies a custom base URL without a model, and make the failure explicit (clear error naming the model and asking the user to pick one) instead of a silent provider error after Jan 14. Sweep sibling defaults for `gpt-4o` / `gpt-4.1` / `gpt-4.1-mini` too.\n\n## Suggested direction\n1. Change the custom-OpenAI default to a model that survives Jan 14, 2027 on OpenAI's API (OpenAI names `gpt-6-luna`), or require an explicit model for custom endpoints.\n2. Keep both code locations in sync (single source of truth if possible).\n3. Surface a clear, user-facing error when the configured model is rejected by the provider.\n\n## Completion criteria\n- [ ] No shipped default points at a model shutting down 2027-01-14 (grep for gpt-4o, gpt-4o-mini, gpt-4.1, gpt-4.1-mini defaults)\n- [ ] Custom-endpoint-without-model path tested (explicit model still respected)\n- [ ] Docs/onboarding copy updated if it names the old default",
+      "html_url": "https://github.com/BitterSecurity/Decepticon/issues/2302",
+      "comments_count": 1,
+      "labels": [
+        "bug",
+        "confirmed",
+        "P1"
+      ],
+      "language": "Python",
+      "created_at": "2027-01-01T07:20:43Z",
+      "updated_at": "2027-01-01T07:36:42Z",
+      "merge_velocity_hours": 0.2,
+      "merge_verdict": "🔥 CỰC DỄ (TB 0.2h là merge)",
+      "agent_score": 75,
+      "has_code_block": 0,
+      "crawled_at": "2027-01-01T07:54:34.983409Z",
       "status": "new"
     },
     {
@@ -7305,30 +7330,6 @@
       "agent_score": 75,
       "has_code_block": 0,
       "crawled_at": "2026-12-05T10:18:28.370336Z",
-      "status": "new"
-    },
-    {
-      "id": 6809080335,
-      "repo_name": "shuxiachai/academic-commercialization-agent",
-      "repo_stars": 785,
-      "repo_url": "https://github.com/shuxiachai/academic-commercialization-agent",
-      "issue_number": 742,
-      "title": "Put the assessment date on a run owner's printout",
-      "body": "## Why\n\nSince #702, a run's page prints the whole report. Someone reading a shared run gets \"Assessed <date>\" in the printed header: `#run-assessed`, filled from `readerHeader()` in `run.js`. The run's owner doesn't. Their header has no date on screen, by design (the owner's header is left as it was), and the sidebar, where a run's time is listed, isn't printed. #702's PR noted this as a limit. A printout is often the copy that gets filed or handed on, and nothing on it says when the assessment was made.\n\nA check in Chromium on a local preview (`uv run python -m scripts.demos.ui_demo`), signed in as the owner, on a finished run's Report tab, with print media emulated:\n\n| Interface | Printed header | The run's date anywhere on the page |\n|---|---|---|\n| English | \"… COMPLETED 0:07 · 9 sources · 3 academic · 2 patent · 4 market\" | none (the only dates are reference dates inside the report) |\n| Chinese | \"… 已完成 0:07 · 9 条来源 · 3 学术 · 2 专利 · 4 市场\" | none |\n\n[Painting the header, reader and owner](https://github.com/shuxiachai/academic-commercialization-agent/blob/88aa76410e81e6074a16794a0af1bd67217022c6/web/static/js/app.js#L384-L401) · [`readerHeader()`](https://github.com/shuxiachai/academic-commercialization-agent/blob/88aa76410e81e6074a16794a0af1bd67217022c6/web/static/js/run.js#L1102-L1140) · [The header's date and model](https://github.com/shuxiachai/academic-commercialization-agent/blob/88aa76410e81e6074a16794a0af1bd67217022c6/web/index.html#L769-L770) · [The print rules](https://github.com/shuxiachai/academic-commercialization-agent/blob/88aa76410e81e6074a16794a0af1bd67217022c6/web/static/css/workbench.css#L2097-L2179) · [The static print test](https://github.com/shuxiachai/academic-commercialization-agent/blob/88aa76410e81e6074a16794a0af1bd67217022c6/tests/test_run_page_tabs.py#L190-L230)\n\n## Task\n\n1. In `paintHeader()` in `web/static/js/app.js`, fill `#run-assessed` for the owner too, with the `assessed` text `runView.readerHeader(progress)` returns (\"Assessed 5 Dec 2026\", \"评估于 2026年12月5日\"), and mark it as print-only when the viewer is the owner (a class is enough).\n2. In the `@media print` block of `web/static/css/workbench.css`, show that print-only date; on screen it stays hidden.\n\nLeave the reader's header as it is on screen and on paper, and don't add the model or the reader's time line to the owner's header. Expected scope: about ten lines in `app.js` and `workbench.css`, an assertion in the static print test, and a browser check.\n\n## Done when\n\n- Signed in as the owner, with print media, `#run-assessed` is visible and holds the run's date; with screen media it is hidden and the header reads as before.\n- On a shared link (reader view) nothing changes, on screen or in print.\n- `test_print_releases_the_run_report_and_omits_screen_furniture` in `tests/test_run_page_tabs.py` checks the new print rule, and `e2e/browser_smoke.py` checks the owner's printed header for the date.\n- `uv run pytest -q tests/test_run_page_tabs.py` and `uv run --group e2e python -m e2e.browser_smoke` pass.\n\nRead the [contribution guide](https://github.com/shuxiachai/academic-commercialization-agent/blob/main/CONTRIBUTING.md#where-newcomers-can-work), then comment here and wait for the confirmation before starting. Keep the PR focused and to one commit, and end the commit message with `Fixes #<this issue's number>`.\n",
-      "html_url": "https://github.com/shuxiachai/academic-commercialization-agent/issues/742",
-      "comments_count": 0,
-      "labels": [
-        "enhancement",
-        "good first issue"
-      ],
-      "language": "Python",
-      "created_at": "2026-12-05T08:36:17Z",
-      "updated_at": "2026-12-05T08:36:17Z",
-      "merge_velocity_hours": 6.6,
-      "merge_verdict": "🔥 CỰC DỄ (TB 6.6h là merge)",
-      "agent_score": 75,
-      "has_code_block": 0,
-      "crawled_at": "2026-12-05T10:18:28.369100Z",
       "status": "new"
     }
   ],
